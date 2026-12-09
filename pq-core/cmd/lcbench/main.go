@@ -46,15 +46,15 @@ import (
 
 	"github.com/cloudflare/circl/sign/slhdsa"
 
-	"github.com/latticecore/pq-core/anchor"
-	"github.com/latticecore/pq-core/auditlog"
-	"github.com/latticecore/pq-core/batchsig"
-	"github.com/latticecore/pq-core/compositesig"
-	"github.com/latticecore/pq-core/envelope"
-	"github.com/latticecore/pq-core/hybridkem"
-	"github.com/latticecore/pq-core/internal/simdfix"
-	"github.com/latticecore/pq-core/suite"
-	"github.com/latticecore/pq-core/webhook"
+	"github.com/NitaiB1/latticecore-research/pq-core/anchor"
+	"github.com/NitaiB1/latticecore-research/pq-core/auditlog"
+	"github.com/NitaiB1/latticecore-research/pq-core/batchsig"
+	"github.com/NitaiB1/latticecore-research/pq-core/compositesig"
+	"github.com/NitaiB1/latticecore-research/pq-core/envelope"
+	"github.com/NitaiB1/latticecore-research/pq-core/hybridkem"
+	"github.com/NitaiB1/latticecore-research/pq-core/internal/simdfix"
+	"github.com/NitaiB1/latticecore-research/pq-core/suite"
+	"github.com/NitaiB1/latticecore-research/pq-core/webhook"
 )
 
 type result struct {

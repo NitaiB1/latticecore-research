@@ -6,8 +6,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/latticecore/pq-core/internal/wire"
-	"github.com/latticecore/pq-core/suite"
+	"github.com/NitaiB1/latticecore-research/pq-core/internal/wire"
+	"github.com/NitaiB1/latticecore-research/pq-core/suite"
 )
 
 var allSuites = []suite.ID{suite.H1, suite.P1, suite.C0}

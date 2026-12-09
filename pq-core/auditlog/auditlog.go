@@ -32,10 +32,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/latticecore/pq-core/batchsig"
-	"github.com/latticecore/pq-core/compositesig"
-	"github.com/latticecore/pq-core/internal/wire"
-	"github.com/latticecore/pq-core/suite"
+	"github.com/NitaiB1/latticecore-research/pq-core/batchsig"
+	"github.com/NitaiB1/latticecore-research/pq-core/compositesig"
+	"github.com/NitaiB1/latticecore-research/pq-core/internal/wire"
+	"github.com/NitaiB1/latticecore-research/pq-core/suite"
 )
 
 const sigContext = "auditlog"

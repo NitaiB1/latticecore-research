@@ -1,0 +1,20 @@
+# Python dependencies of paper/scripts/, pinned to exact versions.
+# Install: python3 -m pip install -r paper/requirements.txt
+# Verified with Python 3.15.2 (CI installs the same set; see .github/workflows/checks.yml).
+
+# Used directly by the scripts
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2
+qrcode==8.2
+
+# Transitive dependencies (pip freeze of the verified environment)
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.69.1
+kiwisolver==1.5.1
+packaging==26.4
+pillow==13.0.0
+pyparsing==3.3.3
+python-dateutil==4.0.0
+tzdata==2026.6

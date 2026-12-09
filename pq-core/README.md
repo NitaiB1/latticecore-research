@@ -162,7 +162,9 @@ scripts/        run.sh (macOS/Linux), run.ps1 (Windows)
 
 ## Running it
 
-You need **Go 1.25 or newer** (https://go.dev/dl/). Every command uses
+The module path is `github.com/NitaiB1/latticecore-research/pq-core`.
+
+You need **Go 1.26 or newer** (https://go.dev/dl/). Every command uses
 relative paths, so it works the same on Linux, macOS and Windows. Run from
 the repository root.
 

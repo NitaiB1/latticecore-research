@@ -31,9 +31,9 @@ import (
 	"github.com/cloudflare/circl/sign/mldsa/mldsa65"
 	"github.com/cloudflare/circl/sign/mldsa/mldsa87"
 
-	"github.com/latticecore/pq-core/internal/simdfix"
-	"github.com/latticecore/pq-core/internal/wire"
-	"github.com/latticecore/pq-core/suite"
+	"github.com/NitaiB1/latticecore-research/pq-core/internal/simdfix"
+	"github.com/NitaiB1/latticecore-research/pq-core/internal/wire"
+	"github.com/NitaiB1/latticecore-research/pq-core/suite"
 )
 
 const (

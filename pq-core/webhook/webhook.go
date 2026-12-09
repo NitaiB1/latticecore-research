@@ -25,8 +25,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/latticecore/pq-core/compositesig"
-	"github.com/latticecore/pq-core/suite"
+	"github.com/NitaiB1/latticecore-research/pq-core/compositesig"
+	"github.com/NitaiB1/latticecore-research/pq-core/suite"
 )
 
 // HeaderName is the HTTP header carrying the signature.

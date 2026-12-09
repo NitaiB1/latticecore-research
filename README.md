@@ -11,13 +11,15 @@ Research by Nitai Baboolal on post-quantum authentication for payment systems: t
 
 | Path | Contents |
 |---|---|
-| `paper/` | Paper 1: LaTeX source, PDF, bibliography, and the Python scripts that check its numerical claims and generate its tables and figures from the committed benchmark run. `make all` (Python 3 with numpy, scipy, matplotlib and qrcode; LaTeX with latexmk). See `paper/README.md`. |
+| `paper/` | Paper 1: LaTeX source, PDF, bibliography, and the Python scripts that check its numerical claims and generate its tables and figures from the committed benchmark run. `make all` (Python 3 with the pinned packages in `paper/requirements.txt`; LaTeX with latexmk). See `paper/README.md`. |
 | `paper2/` | Paper 2: LaTeX source, PDF and bibliography. `make` (LaTeX only). |
 | `lean-batching/` | Lean 4 + Mathlib formalisation of paper 1's cost model, batching, delay and timer results: 12 modules, 441 theorems in the axiom check. See `lean-batching/README.md`. |
 | `lean-records/` | Lean 4 + VCVio formalisation of the security results: paper 1's composite-signature and dual-anchoring results, and paper 2's results 1–3. 24 modules; 496 declarations in the axiom check (492 of this project and 4 VCVio theorems it relies on). See `lean-records/README.md`. |
-| `pq-core/` | LatticeCore, a Go prototype: cryptographic suites, hybrid KEM (X-Wing), composite signatures, padded Merkle batch signing with dual anchoring, envelope encryption, signed webhooks and an audit log. `results-xeon2-20261208/` is the benchmark run paper 1 uses. `make test`, `make demo`, `make results` (Go 1.25+). See `pq-core/README.md`. |
+| `pq-core/` | LatticeCore, a Go prototype: cryptographic suites, hybrid KEM (X-Wing), composite signatures, padded Merkle batch signing with dual anchoring, envelope encryption, signed webhooks and an audit log. `results-xeon2-20261208/` is the benchmark run paper 1 uses. Module path `github.com/NitaiB1/latticecore-research/pq-core`. `make test`, `make demo`, `make results` (Go 1.26+). See `pq-core/README.md`. |
 | `research/reviews/` | Referee reports on the Lean formalisations (clause by clause against the papers) and on each paper as a whole, written by separate AI agents, not by human reviewers. |
 | `.github/workflows/lean.yml` | CI: for each Lean project, `lake build --wfail` and the axiom check (`scripts/check_axioms.py`), on every push or pull request that changes either Lean project or the workflow. |
+| `.github/workflows/checks.yml` | CI on every push or pull request: `go vet`, `go test`, `go test -race` and `govulncheck` in `pq-core/`; `paper/scripts/verify_math.py`, then regenerating `paper/generated/` and checking it matches the committed copy. |
+| `SECURITY.md` | How to report a vulnerability. |
 | `LICENSE`, `paper/LICENSE`, `paper2/LICENSE`, `CITATION.cff` | Licences and citation metadata (see below). |
 
 The Go prototype is unaudited research software. Do not use it to protect real payments.

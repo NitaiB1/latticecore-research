@@ -39,10 +39,10 @@ import (
 	"math/bits"
 	"slices"
 
-	"github.com/latticecore/pq-core/anchor"
-	"github.com/latticecore/pq-core/compositesig"
-	"github.com/latticecore/pq-core/internal/wire"
-	"github.com/latticecore/pq-core/suite"
+	"github.com/NitaiB1/latticecore-research/pq-core/anchor"
+	"github.com/NitaiB1/latticecore-research/pq-core/compositesig"
+	"github.com/NitaiB1/latticecore-research/pq-core/internal/wire"
+	"github.com/NitaiB1/latticecore-research/pq-core/suite"
 )
 
 const (
