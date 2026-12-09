@@ -12,6 +12,10 @@
 //	H("LCAUDIT1" || seq u64 || time i64 || len16 actor || len16 action ||
 //	  len32 data || prevHash)
 //
+// data is the entry's JSON in the canonical form Append stores: json.Compact
+// of the bytes given to Append, with U+2028/U+2029 escaped. WriteJSONL writes
+// exactly these bytes.
+//
 // Checkpoints (optional): Checkpoint signs a Merkle batch root over the entry
 // hashes appended since the previous checkpoint, using package batchsig. With
 // an LC-D1 signer each checkpoint is dual-anchored (Ed25519 + ML-DSA-65 AND
@@ -104,10 +108,40 @@ type Log struct {
 // New creates an empty log signed by key.
 func New(key *compositesig.PrivateKey) *Log { return &Log{key: key} }
 
-// Append adds an entry. data may be nil or a JSON document.
+// canonicalData returns data in the form Append stores and hashes: json.Compact
+// (insignificant whitespace removed) with U+2028 and U+2029 written as the
+// escapes \u2028 and \u2029. WriteJSONL writes this form byte for byte with
+// both the classic and the jsonv2-backed encoding/json (Go 1.27 escapes those
+// two characters in a json.RawMessage even with SetEscapeHTML(false)). Data
+// that is already compact and free of U+2028/U+2029 is returned unchanged,
+// so its entry hash is the same as before this canonical form existed.
+func canonicalData(data []byte) (json.RawMessage, error) {
+	if !json.Valid(data) {
+		return nil, ErrInvalidData
+	}
+	var buf bytes.Buffer
+	if err := json.Compact(&buf, data); err != nil {
+		return nil, ErrInvalidData
+	}
+	b := buf.Bytes()
+	// In valid JSON these byte sequences occur only inside strings, where
+	// the escape denotes the same character.
+	b = bytes.ReplaceAll(b, []byte("\u2028"), []byte(`\u2028`))
+	b = bytes.ReplaceAll(b, []byte("\u2029"), []byte(`\u2029`))
+	return b, nil
+}
+
+// Append adds an entry. data may be nil or a JSON document. data is stored
+// and hashed in a canonical form (see canonicalData) so that the entry
+// verifies after a WriteJSONL/ReadJSONL round trip; whitespace differences
+// in data do not change the entry hash.
 func (l *Log) Append(actor, action string, data []byte) (Entry, error) {
-	if len(data) > 0 && !json.Valid(data) {
-		return Entry{}, ErrInvalidData
+	var canon json.RawMessage
+	if len(data) > 0 {
+		var err error
+		if canon, err = canonicalData(data); err != nil {
+			return Entry{}, err
+		}
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -124,7 +158,7 @@ func (l *Log) Append(actor, action string, data []byte) (Entry, error) {
 		Time:     now.UnixNano(),
 		Actor:    actor,
 		Action:   action,
-		Data:     append(json.RawMessage(nil), data...),
+		Data:     canon,
 		PrevHash: append([]byte(nil), prev...),
 	}
 	e.Hash = entryHash(l.key.Suite, &e)
@@ -269,9 +303,12 @@ func VerifyCheckpoints(v *batchsig.Verifier, entries []Entry, cps []Checkpoint) 
 	return len(entries) - int(next), nil
 }
 
-// WriteJSONL writes entries as JSON lines.
+// WriteJSONL writes entries as JSON lines. HTML escaping is off, so Data in
+// the form Append stores is written byte for byte and the entry hashes still
+// match after ReadJSONL.
 func WriteJSONL(w io.Writer, entries []Entry) error {
 	enc := json.NewEncoder(w)
+	enc.SetEscapeHTML(false)
 	for i := range entries {
 		if err := enc.Encode(&entries[i]); err != nil {
 			return err
