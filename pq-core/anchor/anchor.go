@@ -25,8 +25,8 @@ import (
 
 	"github.com/cloudflare/circl/sign/slhdsa"
 
-	"github.com/latticecore/pq-core/internal/wire"
-	"github.com/latticecore/pq-core/suite"
+	"github.com/NitaiB1/latticecore-research/pq-core/internal/wire"
+	"github.com/NitaiB1/latticecore-research/pq-core/suite"
 )
 
 const (

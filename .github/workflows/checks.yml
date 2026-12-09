@@ -1,0 +1,74 @@
+name: Checks
+
+# Go prototype (pq-core/) and paper 1's Python checks (paper/scripts/).
+# The Lean projects have their own workflow (lean.yml).
+# Actions are pinned by commit SHA; Go, Python, govulncheck and the Python packages by exact version.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    name: pq-core (Go)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GOTOOLCHAIN: local
+    defaults:
+      run:
+        working-directory: pq-core
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.5"
+          cache-dependency-path: pq-core/go.sum
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go test
+        run: go test -count=1 ./...
+
+      - name: go test -race
+        run: go test -race -count=1 -timeout 30m ./...
+
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 -show verbose ./...
+
+  python:
+    name: paper (Python checks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.2"
+          cache: pip
+          cache-dependency-path: paper/requirements.txt
+
+      - name: Install pinned dependencies
+        run: python -m pip install -r paper/requirements.txt
+
+      - name: verify_math.py, then regenerate tables, macros and figures
+        working-directory: paper
+        run: make verify tables figures PY=python
+
+      # Figures are rebuilt but not compared: matplotlib PDFs are not byte-reproducible.
+      - name: paper/generated/ matches the committed copy
+        run: |
+          git status --porcelain -- paper/generated
+          git diff --exit-code -- paper/generated
+          test -z "$(git status --porcelain -- paper/generated)"

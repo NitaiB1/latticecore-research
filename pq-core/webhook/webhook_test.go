@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/latticecore/pq-core/compositesig"
-	"github.com/latticecore/pq-core/suite"
+	"github.com/NitaiB1/latticecore-research/pq-core/compositesig"
+	"github.com/NitaiB1/latticecore-research/pq-core/suite"
 )
 
 var fixed = time.Unix(1_800_000_000, 0)

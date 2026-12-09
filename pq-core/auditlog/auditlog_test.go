@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/latticecore/pq-core/anchor"
-	"github.com/latticecore/pq-core/batchsig"
-	"github.com/latticecore/pq-core/compositesig"
-	"github.com/latticecore/pq-core/suite"
+	"github.com/NitaiB1/latticecore-research/pq-core/anchor"
+	"github.com/NitaiB1/latticecore-research/pq-core/batchsig"
+	"github.com/NitaiB1/latticecore-research/pq-core/compositesig"
+	"github.com/NitaiB1/latticecore-research/pq-core/suite"
 )
 
 func build(t testing.TB, n int) (*compositesig.PublicKey, *Log) {

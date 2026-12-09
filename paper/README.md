@@ -10,8 +10,9 @@ make all        # verify maths -> tables -> figures -> main.pdf
 
 The steps can also be run one at a time: `make verify` (`scripts/verify_math.py`), `make tables`, `make figures`, `make pdf`; `make clean` removes the generated files.
 
-Requirements: Python 3 with `numpy`, `scipy`, `matplotlib`, `qrcode`
-(`pip install numpy scipy matplotlib qrcode`), and a TeX distribution with `latexmk`.
+Requirements: Python 3 with `numpy`, `scipy`, `matplotlib`, `qrcode` at the exact versions in
+`requirements.txt` (`python3 -m pip install -r requirements.txt`; verified with Python 3.15.2),
+and a TeX distribution with `latexmk`.
 
 All paths are relative to the script files, so the build runs unchanged on Linux and macOS.
 Benchmark numbers are read from `../pq-core/results-xeon2-20261208/{bench,sizes,env}.json`, the committed benchmark run, so keep the

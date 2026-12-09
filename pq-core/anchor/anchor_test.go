@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/latticecore/pq-core/suite"
+	"github.com/NitaiB1/latticecore-research/pq-core/suite"
 )
 
 func TestSizesFIPS205(t *testing.T) {
