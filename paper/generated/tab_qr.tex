@@ -1,0 +1,14 @@
+\begin{table}[t]\centering\small
+\caption{Smallest single QR Code symbol version (byte mode) that holds the signature alone, and the signature plus an illustrative 128-byte payment-request payload, at error-correction levels L and M; ``none'' means no single symbol suffices. Last column: version-40-L symbols needed with Structured Append (which allows up to 16). Computed by encoding with an ISO/IEC~18004 implementation (Python \texttt{qrcode}).}\label{tab:qr}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}\toprule
+ & & $\sigma$ only & \multicolumn{3}{c}{$\sigma$ + payload} & \\ \cmidrule(lr){3-3}\cmidrule(lr){4-6}
+Scheme & $|\sigma|$ & min.\ ver.\ (L) & bytes & min.\ ver.\ (L) & min.\ ver.\ (M) & 40-L symbols \\ \midrule
+Ed25519 & 64 & 4 & 192 & 8 & 10 & 1 \\
+ML-DSA-44 & 2\,420 & 36 & 2\,548 & 37 & none & 1 \\
+ML-DSA-65 & 3\,309 & none & 3\,437 & none & none & 2 \\
+ML-DSA-87 & 4\,627 & none & 4\,755 & none & none & 2 \\
+Falcon-512 & 666 & 18 & 794 & 20 & 23 & 1 \\
+Falcon-1024 & 1\,280 & 26 & 1\,408 & 27 & 31 & 1 \\
+Ed25519+ML-DSA-65 & 3\,373 & none & 3\,501 & none & none & 2 \\
+\bottomrule\end{tabular}\end{table}

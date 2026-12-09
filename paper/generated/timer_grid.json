@@ -1,0 +1,26 @@
+{
+  "Falcon": {
+    "S": 666,
+    "ustar_padded": 2.495215,
+    "ustar_balanced": 1.494991,
+    "n_points": 1398,
+    "timer_wins_padded": 415,
+    "timer_wins_balanced": 390
+  },
+  "Hone": {
+    "S": 3373,
+    "ustar_padded": 10.881968,
+    "ustar_balanced": 1.99,
+    "n_points": 1398,
+    "timer_wins_padded": 447,
+    "timer_wins_balanced": 406
+  },
+  "Pone": {
+    "S": 4627,
+    "ustar_padded": 21.452575,
+    "ustar_balanced": 2.495215,
+    "n_points": 1398,
+    "timer_wins_padded": 440,
+    "timer_wins_balanced": 407
+  }
+}

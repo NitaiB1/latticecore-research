@@ -1,0 +1,19 @@
+\begin{table}[t]\centering\small
+\caption{Object sizes in bytes. Signature schemes: FIPS~204 (ML-DSA), Falcon specification v1.2 (FN-DSA, to be specified in FIPS~206, not yet published), RFC~8032 (Ed25519). KEMs: FIPS~203 (ML-KEM), RFC~7748 (X25519), X-Wing (Internet-Draft -11). The composite row is a component sum and excludes implementation framing. $^\dagger$X-Wing stores a 32-byte seed; the expanded decapsulation key is 2\,432\,B.}\label{tab:sizes}
+\begin{tabular}{lrrrr}\toprule
+Signature scheme & NIST cat. & $|pk|$ & $|sk|$ & $|\sigma|$ \\ \midrule
+Ed25519 & classical & 32 & 32 & 64 \\
+ML-DSA-44 & 2 & 1\,312 & 2\,560 & 2\,420 \\
+ML-DSA-65 & 3 & 1\,952 & 4\,032 & 3\,309 \\
+ML-DSA-87 & 5 & 2\,592 & 4\,896 & 4\,627 \\
+Falcon-512 & 1 & 897 & 1\,281 & 666 \\
+Falcon-1024 & 5 & 1\,793 & 2\,305 & 1\,280 \\
+Ed25519+ML-DSA-65 & 3 (hybrid) & 1\,984 & 4\,064 & 3\,373 \\
+\midrule
+KEM & & $|ek|$ & $|dk|$ & $|ct|$ / $|ss|$ \\ \midrule
+X25519 & & 32 & 32 & 32 / 32 \\
+ML-KEM-512 & & 800 & 1\,632 & 768 / 32 \\
+ML-KEM-768 & & 1\,184 & 2\,400 & 1\,088 / 32 \\
+ML-KEM-1024 & & 1\,568 & 3\,168 & 1\,568 / 32 \\
+X-Wing (X25519+ML-KEM-768) & & 1\,216 & 32$^\dagger$ & 1\,120 / 32 \\
+\bottomrule\end{tabular}\end{table}

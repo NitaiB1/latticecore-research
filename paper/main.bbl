@@ -1,0 +1,483 @@
+\begin{thebibliography}{60}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Aguilar-Melchor et~al.(2024)Aguilar-Melchor, Albrecht, Bailleux,
+  Bindel, Howe, H{\"u}lsing, Joseph, and Manzano]{batchsig24}
+Carlos Aguilar-Melchor, Martin~R. Albrecht, Thomas Bailleux, Nina Bindel, James
+  Howe, Andreas H{\"u}lsing, David Joseph, and Marc Manzano.
+\newblock Batch signatures, revisited.
+\newblock In \emph{Topics in Cryptology -- CT-RSA 2024}, volume 14643 of
+  \emph{LNCS}, pages 163--186. Springer, 2024.
+\newblock \doi{10.1007/978-3-031-58868-6_7}.
+
+\bibitem[Alagic et~al.(2025)Alagic, Bros, Ciadoux, Cooper, Dang, Dang, Kelsey,
+  Lichtinger, Liu, Miller, Moody, Peralta, Perlner, Robinson, Silberg,
+  Smith-Tone, and Waller]{nistir8545}
+Gorjan Alagic, Maxime Bros, Pierre Ciadoux, David Cooper, Quynh Dang, Thinh
+  Dang, John Kelsey, Jacob Lichtinger, Yi-Kai Liu, Carl Miller, Dustin Moody,
+  Rene Peralta, Ray Perlner, Angela Robinson, Hamilton Silberg, Daniel
+  Smith-Tone, and Noah Waller.
+\newblock Status report on the fourth round of the {NIST} post-quantum
+  cryptography standardization process.
+\newblock NIST Internal Report 8545, NIST, March 2025.
+
+\bibitem[{Anthropic}(2026{\natexlab{a}})]{anthp1}
+{Anthropic}.
+\newblock Galactic quasi-polynomial quantum algorithms for integral and module
+  lattices.
+\newblock Research paper with a Lean~4 formalisation, \texttt{formal-math}
+  repository,
+  \texttt{lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf}
+  (Apache~2.0), November 2026{\natexlab{a}}.
+\newblock URL
+  \url{https://github.com/anthropics/formal-math/tree/main/lattices}.
+
+\bibitem[{Anthropic}(2026{\natexlab{b}})]{anthp2}
+{Anthropic}.
+\newblock Approximate search {SVP} reduces to {SIS} and {SIVP} and, quantumly,
+  to {LWE} and {GapSVP}.
+\newblock Research paper, \texttt{formal-math} repository,
+  \texttt{lattices/papers/02-search-svp-to-sis-and-lwe.pdf}, November
+  2026{\natexlab{b}}.
+\newblock URL
+  \url{https://github.com/anthropics/formal-math/tree/main/lattices}.
+
+\bibitem[{Anthropic}(2026{\natexlab{c}})]{anthp3}
+{Anthropic}.
+\newblock A converse of the dual attack, and a quantum equivalence of {SIVP}
+  and {LWE} at small noise rates.
+\newblock Research paper, \texttt{formal-math} repository,
+  \texttt{lattices/papers/03-converse-of-the-dual-attack.pdf}, November
+  2026{\natexlab{c}}.
+\newblock URL
+  \url{https://github.com/anthropics/formal-math/tree/main/lattices}.
+
+\bibitem[{Anthropic}(2026{\natexlab{d}})]{anthp4}
+{Anthropic}.
+\newblock Public-key encryption from {GapSVP} within $\tilde{O}(n)$,
+  classically: an adaptive reduction to decision {LWE} in dimension $kn$ with
+  exponential modulus.
+\newblock Research paper, \texttt{formal-math} repository,
+  \texttt{lattices/papers/04-pke-from-gapsvp-classical.pdf}, November
+  2026{\natexlab{d}}.
+\newblock URL
+  \url{https://github.com/anthropics/formal-math/tree/main/lattices}.
+
+\bibitem[{Anthropic Frontier Red Team}(2026)]{anthhawk26}
+{Anthropic Frontier Red Team}.
+\newblock Discovering cryptographic weaknesses with {Claude}.
+\newblock Anthropic research blog post (HAWK lattice-isomorphism symmetry;
+  reduced-round AES), July 2026.
+\newblock URL
+  \url{https://anthropic.com/research/discovering-cryptographic-weaknesses}.
+
+\bibitem[Baboolal(2026)]{circl740}
+Nitai Baboolal.
+\newblock {ML-DSA} {AVX2} assembly omits {VZEROUPPER}: later {SSE}/{SHA-NI}
+  code on the same thread runs up to {$\sim$60$\times$} slower.
+\newblock GitHub issue cloudflare/circl\#740, December 2026.
+\newblock URL \url{https://github.com/cloudflare/circl/issues/740}.
+\newblock Opened 8 December 2026.
+
+\bibitem[Barbosa et~al.(2024)Barbosa, Connolly, Duarte, Kaiser, Schwabe,
+  Varner, and Westerbaan]{xwing24}
+Manuel Barbosa, Deirdre Connolly, Jo{\~a}o~Diogo Duarte, Aaron Kaiser, Peter
+  Schwabe, Karolin Varner, and Bas Westerbaan.
+\newblock {X-Wing}: The hybrid {KEM} you've been looking for.
+\newblock \emph{IACR Communications in Cryptology}, 1\penalty0 (1), 2024.
+\newblock \doi{10.62056/a3qj89n4e}.
+
+\bibitem[Bayer et~al.(1993)Bayer, Haber, and Stornetta]{bhs93}
+Dave Bayer, Stuart Haber, and W.~Scott Stornetta.
+\newblock Improving the efficiency and reliability of digital time-stamping.
+\newblock In \emph{Sequences II: Methods in Communication, Security, and
+  Computer Science}, pages 329--334. Springer, 1993.
+\newblock \doi{10.1007/978-1-4613-9323-8_24}.
+
+\bibitem[Benjamin et~al.(2026)Benjamin, O'Brien, Westerbaan, Valenta, and
+  Valsorda]{mtcdraft}
+David Benjamin, Devon O'Brien, Bas Westerbaan, Luke Valenta, and Filippo
+  Valsorda.
+\newblock Merkle tree certificates.
+\newblock Internet-Draft draft-ietf-plants-merkle-tree-certs-05, work in
+  progress, 2026.
+\newblock URL
+  \url{https://www.ietf.org/archive/id/draft-ietf-plants-merkle-tree-certs-05.txt}.
+
+\bibitem[Bernstein et~al.(2012)Bernstein, Duif, Lange, Schwabe, and
+  Yang]{ed25519}
+Daniel~J. Bernstein, Niels Duif, Tanja Lange, Peter Schwabe, and Bo-Yin Yang.
+\newblock High-speed high-security signatures.
+\newblock \emph{Journal of Cryptographic Engineering}, 2\penalty0 (2):\penalty0
+  77--89, 2012.
+\newblock \doi{10.1007/s13389-012-0027-1}.
+
+\bibitem[Bindel et~al.(2017)Bindel, Herath, McKague, and Stebila]{bhms17}
+Nina Bindel, Udyani Herath, Matthew McKague, and Douglas Stebila.
+\newblock Transitioning to a quantum-resistant public key infrastructure.
+\newblock In \emph{Post-Quantum Cryptography -- PQCrypto 2017}, volume 10346 of
+  \emph{LNCS}, pages 384--405. Springer, 2017.
+\newblock \doi{10.1007/978-3-319-59879-6_22}.
+
+\bibitem[Bindel et~al.(2019)Bindel, Brendel, Fischlin, Goncalves, and
+  Stebila]{bbfgs19}
+Nina Bindel, Jacqueline Brendel, Marc Fischlin, Brian Goncalves, and Douglas
+  Stebila.
+\newblock Hybrid key encapsulation mechanisms and authenticated key exchange.
+\newblock In \emph{Post-Quantum Cryptography -- PQCrypto 2019}, volume 11505 of
+  \emph{LNCS}, pages 206--226. Springer, 2019.
+\newblock \doi{10.1007/978-3-030-25510-7_12}.
+
+\bibitem[Bindel et~al.(2026)Bindel, Hale, Connolly, and Driscoll]{rfc9955}
+Nina Bindel, Britta Hale, Deirdre Connolly, and Florence Driscoll.
+\newblock {Hybrid Signature Spectrums}.
+\newblock RFC 9955, July 2026.
+\newblock URL \url{https://www.rfc-editor.org/rfc/rfc9955}.
+
+\bibitem[Bos et~al.(2016)Bos, Costello, Ducas, Mironov, Naehrig, Nikolaenko,
+  Raghunathan, and Stebila]{frodo16}
+Joppe Bos, Craig Costello, L{\'e}o Ducas, Ilya Mironov, Michael Naehrig,
+  Valeria Nikolaenko, Ananth Raghunathan, and Douglas Stebila.
+\newblock Frodo: Take off the ring! {P}ractical, quantum-secure key exchange
+  from {LWE}.
+\newblock In \emph{Proceedings of the 2016 ACM SIGSAC Conference on Computer
+  and Communications Security (CCS)}, pages 1006--1018, 2016.
+\newblock \doi{10.1145/2976749.2978425}.
+
+\bibitem[Bos et~al.(2018)Bos, Ducas, Kiltz, Lepoint, Lyubashevsky, Schanck,
+  Schwabe, Seiler, and Stehl{\'e}]{kyber18}
+Joppe Bos, L{\'e}o Ducas, Eike Kiltz, Tancr{\`e}de Lepoint, Vadim Lyubashevsky,
+  John~M. Schanck, Peter Schwabe, Gregor Seiler, and Damien Stehl{\'e}.
+\newblock {CRYSTALS} -- {K}yber: A {CCA}-secure module-lattice-based {KEM}.
+\newblock In \emph{2018 IEEE European Symposium on Security and Privacy
+  (EuroS\&P)}, pages 353--367, 2018.
+\newblock \doi{10.1109/EuroSP.2018.00032}.
+\newblock URL \url{https://eprint.iacr.org/2017/634}.
+
+\bibitem[Brendel et~al.(2021)Brendel, Cremers, Jackson, and Zhao]{brendel21}
+Jacqueline Brendel, Cas Cremers, Dennis Jackson, and Mang Zhao.
+\newblock The provable security of {Ed25519}: Theory and practice.
+\newblock In \emph{2021 IEEE Symposium on Security and Privacy (SP)}, pages
+  1659--1676, 2021.
+\newblock \doi{10.1109/SP40001.2021.00042}.
+\newblock URL \url{https://publications.cispa.saarland/3238}.
+
+\bibitem[Connolly et~al.(2026)Connolly, Schwabe, and Westerbaan]{xwingdraft}
+Deirdre Connolly, Peter Schwabe, and Bas Westerbaan.
+\newblock {X-Wing}: general-purpose hybrid post-quantum {KEM}.
+\newblock Internet-Draft draft-connolly-cfrg-xwing-kem-11, work in progress,
+  September 2026.
+\newblock URL
+  \url{https://www.ietf.org/archive/id/draft-connolly-cfrg-xwing-kem-11.html}.
+
+\bibitem[Cooper et~al.(2020)Cooper, Apon, Dang, Davidson, Dworkin, and
+  Miller]{sp800208}
+David~A. Cooper, Daniel~C. Apon, Quynh~H. Dang, Michael~S. Davidson, Morris~J.
+  Dworkin, and Carl~A. Miller.
+\newblock Recommendation for stateful hash-based signature schemes.
+\newblock Special Publication 800-208, NIST, October 2020.
+
+\bibitem[Cremers et~al.(2021)Cremers, D{\"u}zl{\"u}, Fiedler, Fischlin, and
+  Janson]{buff21}
+Cas Cremers, Samed D{\"u}zl{\"u}, Rune Fiedler, Marc Fischlin, and Christian
+  Janson.
+\newblock {BUFFing} signature schemes beyond unforgeability and the case of
+  post-quantum signatures.
+\newblock In \emph{2021 IEEE Symposium on Security and Privacy (SP)}, pages
+  1696--1714, 2021.
+\newblock \doi{10.1109/SP40001.2021.00093}.
+
+\bibitem[Crosby and Wallach(2009)]{crosbywallach09}
+Scott~A. Crosby and Dan~S. Wallach.
+\newblock Efficient data structures for tamper-evident logging.
+\newblock In \emph{18th USENIX Security Symposium}, pages 317--334, 2009.
+\newblock URL
+  \url{https://www.usenix.org/conference/usenixsecurity09/technical-sessions/presentation/efficient-data-structures-tamper-evident}.
+
+\bibitem[{Cryptography Incident Review Group}(2026)]{cirg26}
+{Cryptography Incident Review Group}.
+\newblock Initial assessment of {Anthropic}'s findings on lattice cryptography.
+\newblock CIRG Statement~1 (dated 30 November), November 2026.
+\newblock URL \url{https://cirg.org/statements/1/}.
+
+\bibitem[Dang(2025)]{dang25slh}
+Quynh Dang.
+\newblock Smaller {SLH-DSA}.
+\newblock NIST presentation (dated 25 September), September 2025.
+\newblock URL
+  \url{https://csrc.nist.gov/csrc/media/presentations/2025/sphincs-smaller-parameter-sets/sphincs-dang_2.2.pdf}.
+
+\bibitem[Ducas et~al.(2018)Ducas, Kiltz, Lepoint, Lyubashevsky, Schwabe,
+  Seiler, and Stehl{\'e}]{dilithium18}
+L{\'e}o Ducas, Eike Kiltz, Tancr{\`e}de Lepoint, Vadim Lyubashevsky, Peter
+  Schwabe, Gregor Seiler, and Damien Stehl{\'e}.
+\newblock {CRYSTALS-Dilithium}: A lattice-based digital signature scheme.
+\newblock \emph{IACR Transactions on Cryptographic Hardware and Embedded
+  Systems}, 2018\penalty0 (1):\penalty0 238--268, 2018.
+\newblock \doi{10.13154/tches.v2018.i1.238-268}.
+
+\bibitem[Fouque et~al.(2020)Fouque, Hoffstein, Kirchner, Lyubashevsky, Pornin,
+  Prest, Ricosset, Seiler, Whyte, and Zhang]{falconspec}
+Pierre-Alain Fouque, Jeffrey Hoffstein, Paul Kirchner, Vadim Lyubashevsky,
+  Thomas Pornin, Thomas Prest, Thomas Ricosset, Gregor Seiler, William Whyte,
+  and Zhenfei Zhang.
+\newblock Falcon: Fast-{F}ourier lattice-based compact signatures over {NTRU},
+  specification v1.2.
+\newblock NIST PQC Round 3 submission, 2020.
+\newblock URL \url{https://falcon-sign.info/falcon.pdf}.
+
+\bibitem[Giacon et~al.(2018)Giacon, Heuer, and Poettering]{ghp18}
+Federico Giacon, Felix Heuer, and Bertram Poettering.
+\newblock {KEM} combiners.
+\newblock In \emph{Public-Key Cryptography -- PKC 2018}, volume 10769 of
+  \emph{LNCS}, pages 190--218. Springer, 2018.
+\newblock \doi{10.1007/978-3-319-76578-5_7}.
+
+\bibitem[Goldwasser et~al.(1988)Goldwasser, Micali, and Rivest]{gmr88}
+Shafi Goldwasser, Silvio Micali, and Ronald~L. Rivest.
+\newblock A digital signature scheme secure against adaptive chosen-message
+  attacks.
+\newblock \emph{SIAM Journal on Computing}, 17\penalty0 (2):\penalty0 281--308,
+  1988.
+\newblock \doi{10.1137/0217017}.
+
+\bibitem[Haber and Stornetta(1991)]{haberstornetta91}
+Stuart Haber and W.~Scott Stornetta.
+\newblock How to time-stamp a digital document.
+\newblock \emph{Journal of Cryptology}, 3\penalty0 (2):\penalty0 99--111, 1991.
+\newblock \doi{10.1007/BF00196791}.
+
+\bibitem[{ISO/IEC}(2024)]{iso18004}
+{ISO/IEC}.
+\newblock Information technology -- automatic identification and data capture
+  techniques -- {QR} code bar code symbology specification.
+\newblock Technical Report ISO/IEC 18004:2024 (fourth edition), International
+  Organization for Standardization, August 2024.
+\newblock URL \url{https://www.iso.org/standard/83389.html}.
+
+\bibitem[Josefsson and Liusvaara(2017)]{rfc8032}
+Simon Josefsson and Ilari Liusvaara.
+\newblock {Edwards-Curve Digital Signature Algorithm (EdDSA)}.
+\newblock RFC 8032, 2017.
+
+\bibitem[Kampanakis and Childs-Klein(2024)]{kampanakis24}
+Panos Kampanakis and Will Childs-Klein.
+\newblock The impact of data-heavy, post-quantum {TLS} 1.3 on the
+  time-to-last-byte of real-world connections.
+\newblock In \emph{Workshop on Measurements, Attacks, and Defenses for the Web
+  (MADWeb 2024)}, 2024.
+\newblock \doi{10.14722/madweb.2024.23010}.
+
+\bibitem[Kganyago(2026)]{kganyago2026}
+Lesetja Kganyago.
+\newblock {Rewiring Payments: Open. Connected. Inclusive.} {A}ddress at the
+  {South African Reserve Bank} {P}ayments {C}onference, {P}retoria, 20
+  {O}ctober 2026.
+\newblock South African Reserve Bank speech (footnotes 6 and 7 give the 2025
+  PayShap, card and EFT volumes), October 2026.
+\newblock URL
+  \url{https://www.resbank.co.za/content/dam/sarb/publications/speeches/speeches-by-governors/2026/kganyago-payments-conference-26.pdf}.
+
+\bibitem[Langley et~al.(2016)Langley, Hamburg, and Turner]{rfc7748}
+Adam Langley, Mike Hamburg, and Sean Turner.
+\newblock {Elliptic Curves for Security}.
+\newblock RFC 7748, 2016.
+
+\bibitem[Langlois and Stehl{\'e}(2015)]{langloisstehle15}
+Adeline Langlois and Damien Stehl{\'e}.
+\newblock Worst-case to average-case reductions for module lattices.
+\newblock \emph{Designs, Codes and Cryptography}, 75\penalty0 (3):\penalty0
+  565--599, 2015.
+\newblock \doi{10.1007/s10623-014-9938-4}.
+
+\bibitem[Laurie et~al.(2013)Laurie, Langley, and Kasper]{rfc6962}
+Ben Laurie, Adam Langley, and Emilia Kasper.
+\newblock {Certificate Transparency}.
+\newblock RFC 6962, 2013.
+
+\bibitem[Laurie et~al.(2021)Laurie, Messeri, and Stradling]{rfc9162}
+Ben Laurie, Eran Messeri, and Rob Stradling.
+\newblock {Certificate Transparency Version 2.0}.
+\newblock RFC 9162 (Experimental; obsoletes RFC 6962), December 2021.
+
+\bibitem[McGrew et~al.(2019)McGrew, Curcio, and Fluhrer]{rfc8554}
+David McGrew, Michael Curcio, and Scott Fluhrer.
+\newblock {Leighton-Micali} hash-based signatures.
+\newblock RFC 8554 (Informational), April 2019.
+
+\bibitem[Merkle(1990)]{merkle89}
+Ralph~C. Merkle.
+\newblock A certified digital signature.
+\newblock In \emph{Advances in Cryptology -- CRYPTO '89}, volume 435 of
+  \emph{LNCS}, pages 218--238. Springer, 1990.
+\newblock \doi{10.1007/0-387-34805-0_21}.
+
+\bibitem[Moody et~al.(2026)Moody, Perlner, Regenscheid, Robinson, and
+  Cooper]{nistir8547}
+Dustin Moody, Ray Perlner, Andrew Regenscheid, Angela Robinson, and David
+  Cooper.
+\newblock Transition to post-quantum cryptography standards.
+\newblock NIST Internal Report IR 8547, NIST, October 2026.
+
+\bibitem[Mosca(2015)]{mosca15}
+Michele Mosca.
+\newblock Cybersecurity in an era with quantum computers: will we be ready?
+\newblock Cryptology ePrint Archive, Paper 2015/1075, 2015.
+\newblock URL \url{https://eprint.iacr.org/2015/1075}.
+
+\bibitem[{National Institute of Standards and Technology}(2015)]{fips202}
+{National Institute of Standards and Technology}.
+\newblock {SHA-3} standard: Permutation-based hash and extendable-output
+  functions.
+\newblock Federal Information Processing Standards Publication FIPS 202, NIST,
+  August 2015.
+
+\bibitem[{National Institute of Standards and
+  Technology}(2024{\natexlab{a}})]{fips203}
+{National Institute of Standards and Technology}.
+\newblock Module-lattice-based key-encapsulation mechanism standard.
+\newblock Federal Information Processing Standards Publication FIPS 203, NIST,
+  August 2024{\natexlab{a}}.
+
+\bibitem[{National Institute of Standards and
+  Technology}(2024{\natexlab{b}})]{fips204}
+{National Institute of Standards and Technology}.
+\newblock Module-lattice-based digital signature standard.
+\newblock Federal Information Processing Standards Publication FIPS 204, NIST,
+  August 2024{\natexlab{b}}.
+
+\bibitem[{National Institute of Standards and
+  Technology}(2024{\natexlab{c}})]{fips205}
+{National Institute of Standards and Technology}.
+\newblock Stateless hash-based digital signature standard.
+\newblock Federal Information Processing Standards Publication FIPS 205, NIST,
+  August 2024{\natexlab{c}}.
+
+\bibitem[{National Security Agency}(2026{\natexlab{a}})]{cnsa2faq}
+{National Security Agency}.
+\newblock The {Commercial National Security Algorithm Suite 2.0} and quantum
+  computing {FAQ}.
+\newblock Cybersecurity information sheet U/OO/6072712-26, PP-26-3194,
+  version~2.2, October 2026{\natexlab{a}}.
+\newblock URL
+  \url{https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0__FAQ_v2.2.PDF}.
+
+\bibitem[{National Security Agency}(2026{\natexlab{b}})]{nsaadv26}
+{National Security Agency}.
+\newblock Immediate actions to push toward post-quantum.
+\newblock Cybersecurity advisory PP-26-4956, December 2026{\natexlab{b}}.
+\newblock URL
+  \url{https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF}.
+
+\bibitem[{National Security Agency}(2026{\natexlab{c}})]{nsapr26}
+{National Security Agency}.
+\newblock {NSA} advises immediate transition to post-quantum cryptography to
+  protect national security systems.
+\newblock Press release (dated 2 December), December 2026{\natexlab{c}}.
+\newblock URL
+  \url{https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/}.
+
+\bibitem[{Office of the National Cyber Director} et~al.(2026){Office of the
+  National Cyber Director}, {National Security Agency}, and {Cybersecurity and
+  Infrastructure Security Agency}]{jointstmt26}
+{Office of the National Cyber Director}, {National Security Agency}, and
+  {Cybersecurity and Infrastructure Security Agency}.
+\newblock Joint statement on recent advances in cryptographic and cybersecurity
+  capabilities.
+\newblock Joint statement (dated 2 December), December 2026.
+\newblock URL
+  \url{https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf}.
+
+\bibitem[Ounsworth et~al.(2026)Ounsworth, Gray, Pala, Klau{\ss}ner, and
+  Fluhrer]{rfc10073}
+Mike Ounsworth, John Gray, Massimiliano Pala, Jan Klau{\ss}ner, and Scott
+  Fluhrer.
+\newblock {Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA)
+  for Use in X.509 Public Key Infrastructure}.
+\newblock RFC 10073 (Proposed Standard), published from
+  draft-ietf-lamps-pq-composite-sigs, November 2026.
+\newblock URL \url{https://www.rfc-editor.org/rfc/rfc10073}.
+
+\bibitem[Paquin et~al.(2020)Paquin, Stebila, and Tamvada]{paquin20}
+Christian Paquin, Douglas Stebila, and Goutam Tamvada.
+\newblock Benchmarking post-quantum cryptography in {TLS}.
+\newblock In \emph{Post-Quantum Cryptography -- PQCrypto 2020}, volume 12100 of
+  \emph{LNCS}, pages 72--91. Springer, 2020.
+\newblock URL \url{https://eprint.iacr.org/2019/1447}.
+
+\bibitem[Perlner(2025)]{fips206status}
+Ray Perlner.
+\newblock {FIPS} 206 status update ({FN-DSA}/{FALCON}).
+\newblock Presentation, 6th NIST PQC Standardization Conference, 2025.
+\newblock URL
+  \url{https://csrc.nist.gov/csrc/media/presentations/2025/fips-206-fn-dsa-(falcon)/images-media/fips_206-perlner_2.1.pdf}.
+
+\bibitem[Regev(2009)]{regev09}
+Oded Regev.
+\newblock On lattices, learning with errors, random linear codes, and
+  cryptography.
+\newblock \emph{Journal of the ACM}, 56\penalty0 (6):\penalty0 34:1--34:40,
+  2009.
+\newblock \doi{10.1145/1568318.1568324}.
+
+\bibitem[{Republic of South Africa}(2001)]{ficact}
+{Republic of South Africa}.
+\newblock {Financial Intelligence Centre Act, 2001 (Act No.~38 of 2001)},
+  section 23: {P}eriod for which records must be kept.
+\newblock As amended by the Financial Intelligence Centre Amendment Act 1 of
+  2017, 2001.
+\newblock URL
+  \url{https://source.acts.co.za/financial-intelligence-centre-act-2001/23__period_for_which_records_must_be_kept.php}.
+
+\bibitem[Rogaway(2006)]{rogaway06}
+Phillip Rogaway.
+\newblock Formalizing human ignorance.
+\newblock In \emph{Progress in Cryptology -- VIETCRYPT 2006}, volume 4341 of
+  \emph{LNCS}, pages 211--228. Springer, 2006.
+\newblock \doi{10.1007/11958239_14}.
+
+\bibitem[Schwabe et~al.(2020)Schwabe, Stebila, and Wiggers]{kemtls20}
+Peter Schwabe, Douglas Stebila, and Thom Wiggers.
+\newblock Post-quantum {TLS} without handshake signatures.
+\newblock In \emph{ACM Conference on Computer and Communications Security (CCS
+  2020)}, pages 1461--1480, 2020.
+\newblock \doi{10.1145/3372297.3423350}.
+\newblock URL \url{https://eprint.iacr.org/2020/534}.
+
+\bibitem[Shor(1997)]{shor97}
+Peter~W. Shor.
+\newblock Polynomial-time algorithms for prime factorization and discrete
+  logarithms on a quantum computer.
+\newblock \emph{SIAM Journal on Computing}, 26\penalty0 (5):\penalty0
+  1484--1509, 1997.
+\newblock \doi{10.1137/S0097539795293172}.
+
+\bibitem[Sikeridis et~al.(2020)Sikeridis, Kampanakis, and
+  Devetsikiotis]{sikeridis20}
+Dimitrios Sikeridis, Panos Kampanakis, and Michael Devetsikiotis.
+\newblock Post-quantum authentication in {TLS} 1.3: A performance study.
+\newblock In \emph{Network and Distributed System Security Symposium (NDSS
+  2020)}, 2020.
+\newblock \doi{10.14722/ndss.2020.24203}.
+
+\bibitem[{South African Reserve Bank}(2026{\natexlab{a}})]{sarbnps2526}
+{South African Reserve Bank}.
+\newblock {National Payment System Regulatory and Oversight Report 2025/26 (1
+  April 2025 -- 31 March 2026)}.
+\newblock Technical report, South African Reserve Bank, National Payment System
+  Department, 2026{\natexlab{a}}.
+\newblock URL
+  \url{https://www.resbank.co.za/content/dam/sarb/what-we-do/payments-and-settlements/regulation-oversight-and-supervision/regulatory-and-oversight-reports/NPS%20Regulatory%20and%20Oversight%20Report%202025-2026.pdf}.
+
+\bibitem[{South African Reserve Bank}(2026{\natexlab{b}})]{sarbpem2026}
+{South African Reserve Bank}.
+\newblock {Payments Ecosystem Modernisation Industry Dialogue}, 23 {S}eptember
+  2026 (slides: {MVP}~1 -- {E}nabling {QR+} on {PayShap}), 2026{\natexlab{b}}.
+\newblock URL
+  \url{https://www.resbank.co.za/content/dam/sarb/what-we-do/payments-and-settlements/pem/dialogues/2026/september-day-one.pdf}.
+
+\end{thebibliography}

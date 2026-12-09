@@ -1,0 +1,21 @@
+# Machine-specific benchmark output and demo artefacts.
+# Commit a copy deliberately (e.g. results-<machine>/) when publishing numbers.
+results/
+
+# Binaries
+/lcdemo
+/lcbench
+*.exe
+*.test
+*.out
+
+# Secrets: never commit key material
+*.key
+*.pem
+*.seed
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

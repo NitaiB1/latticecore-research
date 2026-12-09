@@ -1,0 +1,45 @@
+name: Lean
+
+on:
+  push:
+    paths:
+      - "lean-batching/**"
+      - "lean-records/**"
+      - ".github/workflows/lean.yml"
+  pull_request:
+    paths:
+      - "lean-batching/**"
+      - "lean-records/**"
+      - ".github/workflows/lean.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: ${{ matrix.project }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        # lean-batching: Lean v4.34.1, Mathlib pinned like anthropics/formal-math.
+        # lean-records:  Lean v4.36.0, VCVio pinned by SHA (Mathlib comes through VCVio).
+        project: [lean-batching, lean-records]
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan (toolchain comes from lean-toolchain)
+        run: |
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mathlib and its prebuilt cache
+        run: lake exe cache get
+
+      - name: Build (warnings, including any sorry, fail the build)
+        run: lake build --wfail
+
+      - name: No sorry/admit/native_decide or axioms; only propext, Classical.choice, Quot.sound
+        run: python3 scripts/check_axioms.py

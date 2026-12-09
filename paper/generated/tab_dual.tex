@@ -1,0 +1,24 @@
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Dual anchoring in regime R2 with padded trees: each batch root is signed by the primary scheme and by a hash-based anchor (public keys cached). $n$ and $c^\star$ are the optima of Theorem~\ref{thm:batch} for $S_1$ alone and for $S_1+S_2$; $\Delta$ is the extra cost per record and $h\log_2(1+S_2/S_1)$ the prediction of Corollary~\ref{cor:dual}, which bounds the difference by $0.0861h$. The last column is the extra cost without batching (R0). Bytes per record.}\label{tab:dual}
+\begin{tabular}{llrrrrrrrr}\toprule
+Primary & Anchor & $h$ & $S_2$ & $n_1$ & $c^\star_1$ & $n_{12}$ & $c^\star_{12}$ & $\Delta$ ($h\log_2(1{+}\rho)$) & R0 extra \\ \midrule
+LC-H1 composite & SLH-DSA-128s & 32 & 7\,856 & 64 & 244.7 & 256 & 299.9 & 55.2 (55.5) & 7\,856 \\
+LC-H1 composite & SLH-DSA-128f & 32 & 17\,088 & 64 & 244.7 & 512 & 328.0 & 83.3 (83.2) & 17\,088 \\
+LC-H1 composite & SLH-DSA-192s & 32 & 16\,224 & 64 & 244.7 & 512 & 326.3 & 81.6 (81.2) & 16\,224 \\
+LC-H1 composite & SLH-DSA-256s & 32 & 29\,792 & 64 & 244.7 & 1\,024 & 352.4 & 107.7 (105.5) & 29\,792 \\
+LC-H1 composite & LMS H20/W8 & 32 & 1\,772 & 64 & 244.7 & 128 & 264.2 & 19.5 (19.5) & 1\,772 \\
+LC-H1 composite & LMS H20/W4 & 32 & 2\,828 & 64 & 244.7 & 128 & 272.4 & 27.7 (28.1) & 2\,828 \\
+LC-H1 composite & HSS L2 H20/W8 & 32 & 3\,604 & 64 & 244.7 & 128 & 278.5 & 33.8 (33.6) & 3\,604 \\
+\midrule
+ML-DSA-87 (LC-P1) & SLH-DSA-128s & 32 & 7\,856 & 128 & 260.1 & 256 & 304.8 & 44.6 (45.8) & 7\,856 \\
+ML-DSA-87 (LC-P1) & SLH-DSA-128f & 32 & 17\,088 & 128 & 260.1 & 512 & 330.4 & 70.3 (71.4) & 17\,088 \\
+ML-DSA-87 (LC-P1) & SLH-DSA-192s & 32 & 16\,224 & 128 & 260.1 & 512 & 328.7 & 68.6 (69.5) & 16\,224 \\
+ML-DSA-87 (LC-P1) & SLH-DSA-256s & 32 & 29\,792 & 128 & 260.1 & 1\,024 & 353.6 & 93.5 (92.6) & 29\,792 \\
+ML-DSA-87 (LC-P1) & LMS H20/W8 & 32 & 1\,772 & 128 & 260.1 & 128 & 274.0 & 13.8 (15.0) & 1\,772 \\
+ML-DSA-87 (LC-P1) & LMS H20/W4 & 32 & 2\,828 & 128 & 260.1 & 128 & 282.2 & 22.1 (22.0) & 2\,828 \\
+ML-DSA-87 (LC-P1) & HSS L2 H20/W8 & 32 & 3\,604 & 128 & 260.1 & 256 & 288.2 & 28.0 (26.6) & 3\,604 \\
+\midrule
+ML-DSA-87 (LC-P1) & SLH-DSA-128s & 48 & 7\,856 & 64 & 360.3 & 256 & 432.8 & 72.5 (68.7) & 7\,856 \\
+ML-DSA-87 (LC-P1) & LMS H20/W8 & 48 & 1\,772 & 64 & 360.3 & 128 & 386.0 & 25.7 (22.5) & 1\,772 \\
+ML-DSA-87 (LC-P1) & HSS L2 H20/W8 & 48 & 3\,604 & 64 & 360.3 & 128 & 400.3 & 40.0 (39.9) & 3\,604 \\
+\bottomrule\end{tabular}\end{table}

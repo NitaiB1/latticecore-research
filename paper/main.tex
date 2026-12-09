@@ -1,0 +1,487 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\hypersetup{pdftitle={Amortising Lattice Authentication in Retail Payment Systems: A Cost Model, Exact Batching Optima, Hybrid Security, and Algorithm Diversity},pdfauthor={Nitai Baboolal}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\newtheorem{observation}{Observation}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Adv}{\mathbf{Adv}}
+\newcommand{\cl}[1]{\lceil #1 \rceil}
+\newcommand{\fl}[1]{\lfloor #1 \rfloor}
+\newcommand{\cat}{\,\|\,}
+\newcommand{\nopt}{n_{\mathrm{opt}}}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\Fmt}{\mathsf{Fmt}}
+\newcommand{\Sign}{\mathsf{Sign}}
+\newcommand{\Vrfy}{\mathsf{Vrfy}}
+\newcommand{\KG}{\mathsf{KeyGen}}
+\newcommand{\E}{\mathbb{E}}
+% Release tag of the posted version.
+\newcommand{\artefactversion}{release \texttt{v1.0}}
+
+\input{generated/bench_macros.tex}
+\input{generated/case_macros.tex}
+\input{generated/timer_macros.tex}
+\input{generated/dual_macros.tex}
+
+\title{Amortising Lattice Authentication in Retail Payment Systems:\\
+A Cost Model, Exact Batching Optima, Hybrid Security,\\ and Algorithm Diversity}
+\author{Nitai Baboolal\\ \small Independent researcher}
+\date{Version of 9 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Moving retail payment infrastructure to post-quantum cryptography replaces 64-byte Ed25519 signatures with lattice-based signatures of roughly 0.7--4.6\,kB. We give a formal cost model for authentication overhead in payment pipelines with four verification regimes. When records must remain individually verifiable and Merkle trees are padded to a fixed depth, we prove that the per-record cost $S/n+h\cl{\log_2 n}$ is minimised at the unique power of two in $[S/2h,\,S/h)$ whenever $S/h>1$. A second minimiser exists exactly when $S/h\ge 2$ is a power of two, and the optimum lies within $0.0861h$ bytes of a continuous lower bound. For unpadded trees the optimum value is the same, but a ratio $S/h\ge2$ that is a power of two makes a whole octave of batch sizes optimal. We also solve the latency-constrained problem under Poisson arrivals and analyse timer-closed batching. For the hybrid Ed25519\,+\,ML-DSA-65 signature in our design we give an explicit, tight EUF-CMA reduction to the stronger component, including the pre-hash. We show that strong unforgeability needs both components and fails under mix-and-match unless one component signs deterministically, and we bound cross-suite stripping. Key establishment is X-Wing; we restate its published IND-CCA guarantees with all their assumptions, and our implementation passes the draft's test vectors. A case study at South Africa's 2025 PayShap, EFT and card volumes shows how much storage batching saves over a five-year retention horizon: a factor of 13.8 when each record must carry its own proof, and far more when batches are retained whole. It also shows that bandwidth is not a constraint, and that an ML-DSA-65 signature does not fit in a single QR Code symbol. Finally, we respond to the quantum algorithms for structured module lattices published in November 2026, which do not threaten the standardised parameter sets but strengthen the case for algorithm diversity. Hybridising ML-DSA with Ed25519 gives no diversity against a quantum adversary, so we anchor each batch root additionally with a hash-based signature. We prove that this costs $h\log_2(1+S_2/S_1)$ bytes per record, up to $\pm0.0861h$, at the respective optima: $\DualHoneSlhDelta$\,B ($+\DualHoneSlhRel\%$) for SLH-DSA-128s on top of the LC-H1 composite (16\% when public keys travel with each batch), and $\DualPoneLmsDelta$\,B for LMS on top of ML-DSA-87.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Shor's algorithm~\cite{shor97} solves integer factorisation and discrete logarithms in polynomial time on a sufficiently large quantum computer. That breaks the RSA, elliptic-curve Diffie--Hellman and (Ed)DSA primitives on which retail payment security rests. NIST standardised the lattice-based ML-KEM and ML-DSA in August 2024~\cite{fips203,fips204}. Its final transition report, published in October 2026, deprecates quantum-vulnerable public-key algorithms, EdDSA included, after 2030 and disallows them after 2035~\cite{nistir8547}. For confidentiality the threat is retrospective, since traffic recorded today can be decrypted later~\cite{mosca15}. For authentication it is prospective but still affects stored data. South African law requires accountable institutions, banks among them, to keep records of their business relationships and transactions for at least five years~\cite{ficact}, and once a cryptographically relevant quantum computer exists, a classical signature on an archived record proves nothing, because an adversary could sign a fabricated record of the same age.
+
+Migration has a concrete cost. An ML-DSA-65 signature is 3{,}309 bytes, against 64 bytes for Ed25519~\cite{fips204,rfc8032}. Payment platforms sign each transaction at several points: the merchant's API request, the instruction to the acquirer or clearing system, the webhook back to the merchant, and the audit-log entry. The overhead therefore grows with both transaction volume and retention period. This paper asks how much of that overhead is unavoidable, how much can be amortised, and what security a hybrid (classical\,+\,lattice) design actually provides.
+
+A second question arose while this paper was in preparation. On 30 November 2026 Anthropic published four papers, with a Lean~4 formalisation, giving quasi-polynomial quantum algorithms for module lattices of small rank over power-of-two cyclotomic rings, together with new reductions that strengthen the foundations of unstructured LWE and SIS~\cite{anthp1,anthp2,anthp3,anthp4}. The algorithms are galactic and, by the authors' own account and that of an independent review group, not practical against ML-KEM or ML-DSA~\cite{anthp1,cirg26}. Two days later the NSA advised operators and vendors of national security systems to accelerate their move to the CNSA~2.0 algorithms~\cite{nsapr26,nsaadv26}, and a joint statement of ONCD, NSA and CISA assessed that recent AI-assisted discoveries pose no immediate and widespread threat~\cite{jointstmt26}. The episode does not change the standards, but it makes concrete a risk that every lattice-only design carries: that the structure which makes module lattices efficient could one day be exploited. Section~\ref{sec:diversity} asks what a payment platform should do about that, and what it costs.
+
+\paragraph{Contributions.}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item A \emph{cost model} (Section~\ref{sec:model}) with four verification regimes: no batching, retained batches, individually verifiable records, and distinct recipients. The regime decides whether batching helps at all. A capacity lemma bounds the throughput lost in a migration.
+\item \emph{Exact batching optima} (Section~\ref{sec:batch}). Theorem~\ref{thm:batch} gives the exact minimiser of $c(n)=S/n+h\cl{\log_2 n}$ for padded trees, including when ties occur. Corollary~\ref{cor:bounds} places the optimum within $0.0861h$ of a continuous lower bound. Theorem~\ref{thm:unpadded} treats unpadded and RFC~6962 trees. Theorem~\ref{thm:latency} adds a mean-latency constraint under Poisson arrivals, and Proposition~\ref{prop:timer} and Observation~\ref{obs:timer} compare count-triggered with timer-closed batching.
+\item \emph{Hybrid security} (Section~\ref{sec:security}). Theorem~\ref{thm:composite} is an explicit, tight, standard-model reduction from the EUF-CMA security of the Ed25519\,+\,ML-DSA-65 composite to the \emph{stronger} component, with a collision-resistance term for the pre-hash. Proposition~\ref{prop:suf} shows that strong unforgeability needs \emph{both} components and fails by mix-and-match if both sign probabilistically. Proposition~\ref{prop:strip} bounds cross-suite stripping. The same composite-signature properties are stated in RFC~10073~\cite{rfc10073}; our proofs write them out for this encoding. For key establishment we restate X-Wing's published guarantees (Theorem~\ref{thm:xwing}) instead of re-proving them.
+\item \emph{Algorithm diversity} (Section~\ref{sec:diversity}). We explain why hybridisation with a classical component gives no post-quantum diversity, and analyse \emph{dual anchoring}, in which every batch root is also signed by a hash-based scheme. Proposition~\ref{prop:dual} reduces the unforgeability of dual-anchored records to the stronger of the two root signatures, and Corollary~\ref{cor:dual} shows that the anchor costs $h\log_2(1+S_2/S_1)\pm0.0861h$ bytes per record, independently of volume.
+\item A \emph{case study} (Section~\ref{sec:case}) at South Africa's 2025 PayShap, EFT-credit and card volumes~\cite{kganyago2026}, covering storage over the statutory retention horizon, bandwidth, and QR Code capacity, plus prototype measurements (Section~\ref{sec:empirical}). Scripts that ship with the paper generate every number in the tables and check the closed-form results numerically.
+\end{enumerate}
+
+The proof techniques are elementary. The contribution is a set of exact statements that engineers can use, together with precision about what hybridisation does and does not provide. We call the shared security layer of our design \emph{LatticeCore}. Its default suite LC-H1 uses X-Wing for key establishment and Ed25519\,+\,ML-DSA-65 composite signatures. LC-P1 uses ML-KEM-1024 and ML-DSA-87 alone, the algorithms of CNSA~2.0~\cite{cnsa2faq}, and LC-C0 is the classical baseline (X25519, Ed25519). LC-D1 is LC-H1 with hash-based anchors on batch roots (Section~\ref{sec:diversity}).
+
+\section{Preliminaries}\label{sec:prelim}
+
+\paragraph{Notation.} $\|$ denotes concatenation and $|x|$ the byte length of $x$. Logarithms are base~2 unless written $\ln$. $\E$ denotes expectation. For an integer $n\ge 1$, $\cl{\log_2 n}$ is the depth of a padded binary Merkle tree with $n$ leaves, with $\cl{\log_2 1}=0$. $\Adv^{\mathrm{x}}_{\Pi}(\mathcal A)$ is the advantage of adversary $\mathcal A$ in security game x against scheme $\Pi$. Where a symbol could be ambiguous we fix its meaning as follows: $J$ is the number of signatures per transaction, $\mu$ the number of transactions per session, $\lambda$ the arrival rate (per second), $\Lambda$ the annual volume, $V$ verification work, $S$ the per-signature overhead, $h$ the Merkle node size, $r=S/h$, $n$ the batch size and $N$ a batch-size cap.
+
+\paragraph{Module lattices.} Let $R_q=\mathbb Z_q[X]/(X^{256}+1)$ for a prime $q$ ($q=3329$ in ML-KEM, $q=8380417$ in ML-DSA). The decision \emph{Module Learning With Errors} problem asks to distinguish $(\mathbf A,\mathbf A\mathbf s+\mathbf e)$ from $(\mathbf A,\mathbf u)$ for uniform $\mathbf A\in R_q^{\ell_1\times\ell_2}$ and $\mathbf u\in R_q^{\ell_1}$, where the coefficients of the short secret $\mathbf s$ and error $\mathbf e$ come from a narrow distribution. In ML-KEM this is the centred binomial distribution $\mathrm{CBD}_\eta$. In ML-DSA the secret coefficients are uniform in $[-\eta,\eta]$. The \emph{Module Short Integer Solution} problem asks, given uniform $\mathbf A\in R_q^{\ell_1\times \ell_2}$, for a non-zero $\mathbf z$ with $[\mathbf I_{\ell_1}\,|\,\mathbf A]\,\mathbf z=\mathbf 0$ and $\|\mathbf z\|_\infty\le\beta$. These problems generalise LWE~\cite{regev09} and admit worst-case to average-case reductions from module lattice problems~\cite{langloisstehle15}. ML-KEM (FIPS~203~\cite{fips203}, from Kyber~\cite{kyber18}) is an IND-CCA KEM built with a Fujisaki--Okamoto transform. ML-DSA (FIPS~204~\cite{fips204}, from Dilithium~\cite{dilithium18}) is a Fiat--Shamir-with-aborts signature resting on MLWE and a variant of MSIS. FN-DSA, based on Falcon~\cite{falconspec}, is a hash-and-sign signature over NTRU lattices. It is to be specified in FIPS~206, which had not been published, even as a draft, when we last checked (December 2026)~\cite{fips206status}, so we use the Falcon v1.2 sizes. SLH-DSA (FIPS~205~\cite{fips205}) and the stateful schemes LMS and XMSS (SP~800-208~\cite{sp800208,rfc8554}) are hash-based signatures whose security rests on properties of the underlying hash function, not on lattice problems. The classical baselines are Ed25519~\cite{ed25519,rfc8032}, whose signing is deterministic, and X25519~\cite{rfc7748}. Table~\ref{tab:sizes} lists the object sizes.
+
+\input{generated/tab_sizes.tex}
+
+\paragraph{Security notions.} A signature scheme $\Sig=(\KG,\Sign,\Vrfy)$ is EUF-CMA secure~\cite{gmr88} if no efficient adversary with a signing oracle can output a valid signature on a message it never queried. It is SUF-CMA secure if no such adversary can output a valid message--signature pair that the oracle never returned. A KEM is IND-CCA secure if no adversary with a decapsulation oracle can distinguish the key encapsulated in a challenge ciphertext from a random key. For an unkeyed hash function $H$ we follow Rogaway's constructive approach~\cite{rogaway06}. A theorem exhibits an explicit collision-finding adversary $\mathcal C$, built from the adversary in question, and bounds the event of interest by $\Adv^{\mathrm{cr}}_H(\mathcal C)=\Pr[\mathcal C\text{ outputs }m\neq m'\text{ with }H(m)=H(m')]$.
+
+\section{A cost model for authentication in payment pipelines}\label{sec:model}
+
+Consider a node that processes transactions arriving at rate $\lambda$. Each transaction produces a record with a $P$-byte payload and triggers $J$ authenticated messages, indexed $j=1,\dots,J$: for example the request, the clearing instruction, the webhook and the audit entry. Message $j$ is signed under a scheme with signature size $\sigma_j$, public-key size $p_j$, signing time $t_j$ and verification time $v_j$. Sessions are keyed by a KEM with $K=|ek|+|ct|$ bytes of key establishment, amortised over $\mu$ transactions per session.
+
+\begin{definition}[Authentication overhead]\label{def:overhead}
+The per-transaction authentication overhead without batching is
+$A=\sum_{j=1}^{J}\bigl(\sigma_j+\pi_j p_j\bigr)+K/\mu$,
+where $\pi_j\in\{0,1\}$ indicates whether the public key travels with the signature ($\pi_j=0$ if it is cached or pre-provisioned). The per-transaction verification work is $V=\sum_j v_j$ core-seconds.
+\end{definition}
+
+\paragraph{Verification regimes.} Suppose $n$ records are authenticated together by one signature on the root of a binary Merkle tree~\cite{merkle89} with $h$-byte nodes. Let $S=\sigma+\pi p$ be the fixed overhead per signature. What a batch costs depends on how its records are later consumed:
+\begin{description}[leftmargin=1.2em,itemsep=1pt]
+\item[R0 (no batching).] Each record carries its own signature: $S$ bytes per record.
+\item[R1 (retained batches).] The batch is kept or delivered whole. Any record's authentication path can be recomputed from its siblings, so no paths are stored: $S/n$ bytes and $v/n$ plus $O(1)$ hash evaluations per record.
+\item[R2 (individually verifiable records).] Records are stored, deleted or handed to custodians separately, yet each must remain verifiable on its own. Each record keeps its authentication path, and the signature is stored once per batch. In a \emph{padded} tree, of fixed depth $\cl{\log_2 n}$, the cost is $c(n)=S/n+h\cl{\log_2 n}$ bytes per record. Unpadded trees give some records shorter paths (Section~\ref{sec:unpadded}).
+\item[R3 (distinct recipients).] Each record goes to a different party, who needs the signature and the path: $S+h\cl{\log_2 n}$ bytes per record, strictly \emph{more} than R0 for $n\ge2$ and $h>0$ (equal at $n=1$). Batching in R3 amortises only the signer's work, to $t/n$ plus about two hash evaluations per record.
+\end{description}
+
+\begin{proposition}[Throughput bound]\label{prop:throughput}
+Let $P+A>0$ and $V>0$. A node with link bandwidth $B$ bytes/s and $C$ verification cores that must receive and verify every record sustains at most
+$\lambda_{\max}=\min\{\,B/(P+A),\;C/V\,\}$
+records per second, and if $B,C\ge0$ it sustains $\lambda_{\max}$ itself. A signing node with $C_s$ cores is also limited to $C_s/\sum_j t_j$, for $\sum_j t_j>0$.
+\end{proposition}
+\begin{proof}
+We use a fluid model: a rate $\lambda\ge0$ is sustainable iff over every interval of length $T_0>0$ the node receives $\lambda T_0(P+A)\le B T_0$ bytes and performs $\lambda T_0 V\le C T_0$ core-seconds of verification. Dividing by $T_0(P+A)$ and $T_0V$ gives $\lambda\le\lambda_{\max}$, and $\lambda=\lambda_{\max}$ satisfies both inequalities when $B,C\ge0$. The signer bound is the same argument applied to signing work.
+\end{proof}
+
+\begin{lemma}[Capacity ratio]\label{lem:ratio}
+Let $(A_0,V_0)$ and $(A_1,V_1)$ be the overheads before and after a migration, with $B,C,P$ unchanged, $B,C>0$, $P+A_i>0$ and $V_i>0$. Then
+\[\frac{\lambda^{(1)}_{\max}}{\lambda^{(0)}_{\max}}\;\ge\;\min\Bigl\{\frac{P+A_0}{P+A_1},\;\frac{V_0}{V_1}\Bigr\}.\]
+\end{lemma}
+\begin{proof}
+Write $u_i=B/(P+A_i)$, $w_i=C/V_i$ and $\kappa=\min\{u_1/u_0,w_1/w_0\}$. Then $u_1\ge \kappa u_0$ and $w_1\ge \kappa w_0$, so $\min\{u_1,w_1\}\ge \kappa\min\{u_0,w_0\}$.
+\end{proof}
+
+\paragraph{Storage.} Over a retention horizon $T$, authentication tags accumulate to $\lambda T\theta$ bytes, where $\theta$ is the per-record tag cost of the regime ($S$, $S/n$ or $c(n)$). Storage grows linearly in $\lambda T$, and the regime and batch size set the constant.
+
+\section{Optimal Merkle batching}\label{sec:batch}
+
+This section is about regime R2. Fix $S>0$ and $h>0$ (in practice $h=32$, for SHA3-256 or SHA-256), let $r=S/h$, and set
+\[c(n)=\frac{S}{n}+h\cl{\log_2 n}\quad(n\in\mathbb Z_{\ge1}),\qquad f(x)=\frac{S}{x}+h\log_2 x\quad(x>0).\]
+
+\begin{proposition}[Continuous relaxation]\label{prop:smooth}
+$f$ has the unique global minimiser $x^\star=r\ln 2$ on $(0,\infty)$, with $f(x^\star)=h\bigl(\log_2 r+\log_2(e\ln 2)\bigr)$. Over the integers $n\ge1$, $f$ is minimised at $\fl{x^\star}$ or $\cl{x^\star}$, or at $n=1$ if $x^\star<1$.
+\end{proposition}
+\begin{proof}
+$f'(x)=\bigl(hx/\ln2-S\bigr)/x^2$ is negative on $(0,x^\star)$ and positive on $(x^\star,\infty)$. So $f$ strictly decreases and then strictly increases, and $f(x^\star)=h/\ln2+h\log_2(r\ln2)=h(\log_2 r+\log_2\ln2+\log_2 e)$. On the integers, $f$ decreases on $\{1,\dots,\fl{x^\star}\}$ and increases from $\cl{x^\star}$ on.
+\end{proof}
+
+\subsection{Padded trees}
+
+\begin{theorem}[Exact discrete optimum, padded trees]\label{thm:batch}
+Let $k^\star=\max\{0,\cl{\log_2 r}-1\}$. Then $c$ attains its minimum over $\mathbb Z_{\ge1}$ at $\nopt=2^{k^\star}$. The minimiser is unique, except when $r=2^{k^\star+1}$, i.e.\ when $r\ge2$ is a power of two. In that case the minimisers are exactly $2^{k^\star}$ and $2^{k^\star+1}$. If $r>1$, then both (i) $\nopt$ is the unique power of two in $[r/2,\,r)$ and (ii)
+$\nopt\in\{2^{\fl{\log_2 x^\star}},\,2^{\cl{\log_2 x^\star}}\}$. Without $r>1$, (ii) can fail: for $0<r\le1$ it fails exactly when $r\le1/(2\ln2)\approx0.721$.
+\end{theorem}
+\begin{proof}
+\emph{Step 1 (reduction to powers of two).} For $k\ge1$ and $2^{k-1}<n\le 2^k$ we have $\cl{\log_2 n}=k$, so $c(n)=S/n+hk\ge S/2^k+hk=c(2^k)$, with equality iff $n=2^k$. Every $n\ge2$ lies in exactly one such block, and $c(1)=S$. Hence every minimiser of $c$ is a power of two, and $\min_n c(n)=\min_{k\ge0}g(k)$ with $g(k)=S2^{-k}+hk$.
+
+\emph{Step 2 (minimising $g$).} The forward difference $\Delta(k)=g(k+1)-g(k)=h-S2^{-(k+1)}$ is strictly increasing in $k$. Let $k_0=\min\{k\ge0:\ 2^{k+1}\ge r\}$. Then $\Delta(k)<0$ for $k<k_0$, $\Delta(k_0)\ge0$, and $\Delta(k)>0$ for $k>k_0$. So the minimisers of $g$ are $\{k_0\}$ if $\Delta(k_0)>0$, and $\{k_0,k_0+1\}$ if $\Delta(k_0)=0$, i.e.\ if $2^{k_0+1}=r$. If $r\le1$ then $k_0=0$ and $\Delta(0)=h-S/2>0$. If $r>1$ then $k_0=\cl{\log_2 r}-1$. In both cases $k_0=k^\star$.
+
+\emph{Step 3 (location).} If $r>1$, then $2^{k^\star}<r\le2^{k^\star+1}$, i.e.\ $\nopt\in[r/2,r)$, and this half-open octave contains exactly one power of two. Since $\ln2\in(\tfrac12,1)$, $x^\star=r\ln2$ lies in the same octave. If $x^\star\ge\nopt$, then $\nopt\le x^\star<2\nopt$, so $\nopt=2^{\fl{\log_2 x^\star}}$. Otherwise $\nopt/2<x^\star<\nopt$, so $\nopt=2^{\cl{\log_2 x^\star}}$. If $r\le1$, then $\nopt=1$ and $x^\star=r\ln2<1$, so $\fl{\log_2 x^\star}\le-1$, and $1$ lies in the set of (ii) iff $\cl{\log_2 x^\star}=0$, i.e.\ iff $x^\star>1/2$, i.e.\ iff $r>1/(2\ln2)$.
+\end{proof}
+
+\begin{corollary}[Quality of the optimum]\label{cor:bounds}
+Let $r>1$, $c^\star=c(\nopt)$ and $t=r/2^{k^\star}\in(1,2]$. Then:
+(i) $\nopt/x^\star\in[\,1/(2\ln2),\,1/\ln 2\,)\approx[0.721,1.443)$;
+(ii) $c^\star-f(x^\star)=h\bigl(t-\log_2 t-\log_2(e\ln2)\bigr)\in\bigl[0,\,(1-\log_2(e\ln2))h\bigr]$, with $1-\log_2(e\ln2)<0.0861$. Consequently $h(\log_2 r+\log_2(e\ln2))\le c^\star\le h(\log_2 r+1)$, with equality on the right iff $r$ is a power of two;
+(iii) the batching gain satisfies $c(1)/c^\star\ge r/(\log_2 r+1)$.
+\end{corollary}
+\begin{proof}
+(i) follows from $\nopt\in[r/2,r)$ and $x^\star=r\ln2$. (ii) We have $c^\star=S2^{-k^\star}+hk^\star=h(t+k^\star)$ and $\log_2 r=k^\star+\log_2 t$, so $c^\star/h-\log_2 r=\varphi(t)$ with $\varphi(t)=t-\log_2 t$. Proposition~\ref{prop:smooth} gives $f(x^\star)/h=\log_2 r+\log_2(e\ln2)$, which yields the identity. The function $\varphi$ is convex, since $\varphi''(t)=1/(t^2\ln2)>0$. Its global minimum is $\varphi(1/\ln2)=\log_2(e\ln2)$, and on $[1,2]$ its maximum is at the endpoints, where $\varphi(1)=\varphi(2)=1$. Since $t\in(1,2]$, $\varphi(t)\le1$ with equality iff $t=2$, i.e.\ iff $r=2^{k^\star+1}$. (iii) follows from $c(1)=hr$ and $c^\star\le h(\log_2 r+1)$.
+\end{proof}
+
+For $h=32$ the discrete optimum is thus within 2.8 bytes of the continuous lower bound. Table~\ref{tab:batching} evaluates Theorem~\ref{thm:batch}, and Figure~\ref{fig:batching} plots $c(n)$. For the LC-H1 composite ($S=3{,}373$\,B with the public key cached), $\nopt=64$ and $c^\star=244.7$\,B, a reduction by a factor of $\HoneRtwoGain$. For Ed25519 ($r=2$) the tie $\{1,2\}$ means batching cannot help in R2: a classical signature is already as small as an authentication path.
+
+\input{generated/tab_batching.tex}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.62\linewidth]{figures/fig_batching.pdf}
+\caption{Per-record cost $c(n)$ in regime R2 with padded trees ($h=32$). Steps show the exact $c(n)$, thin grey curves the relaxation $f$, vertical lines $x^\star$, and dots $\nopt$ from Theorem~\ref{thm:batch}.}\label{fig:batching}
+\end{figure}
+
+\subsection{Unpadded and RFC 6962 trees}\label{sec:unpadded}
+
+Unpadded trees give some leaves shorter paths. For a tree $\mathcal T$ with $n$ leaves at depths $d_1,\dots,d_n$, the average R2 cost per record is $b_{\mathcal T}(n)=S/n+(h/n)\sum_i d_i$. Write $b(n)$ for the complete tree, a \emph{full} binary tree (every interior node has two children) whose leaf depths differ by at most one; all such trees have the same $\sum_i d_i$, so $b(n)$ is well defined. Fullness matters: a three-leaf tree with a one-child node can have leaf depths $2,2,2$, so $\sum_i d_i=6$, whereas the complete tree has depths $2,2,1$ and $\sum_i d_i=5$. Write $b_{\mathrm{CT}}(n)$ for the Certificate Transparency tree of RFC~6962~\cite{rfc6962}, which splits $n$ leaves at the largest power of two below $n$; RFC~9162, which obsoletes RFC~6962, keeps the same split~\cite{rfc9162}.
+
+\begin{theorem}[Variable-depth trees]\label{thm:unpadded}
+Let $d=\cl{\log_2 n}$.
+(a) The complete tree has $\sum_i d_i=(d+1)n-2^d$, so $b(n)=(S-h2^d)/n+h(d+1)$. Every binary tree with $n$ leaves satisfies $b(n)\le b_{\mathcal T}(n)$, and every tree of depth at most $d$, including the RFC~6962 tree, satisfies $b_{\mathcal T}(n)\le c(n)$. At powers of two, $b(2^d)=b_{\mathrm{CT}}(2^d)=c(2^d)$.
+(b) $\min_n b(n)=\min_n b_{\mathrm{CT}}(n)=\min_n c(n)=c(\nopt)$, attained at $n=\nopt$.
+(c) The minimisers of $b$ are $\{\nopt\}$, except when $r=2^{j}$ with $j\ge1$, in which case they are exactly the integers in $[2^{j-1},2^{j}]$.
+(d) Above the optimum, sizes strictly between powers of two beat the next power of two: if $2^d>r$ and $n$ is not a power of two (so $2^{d-1}<n<2^d$), then $b(n)<b(2^d)=c(2^d)$.
+\end{theorem}
+\begin{proof}
+(a) Minimising $\sum_i d_i$ over binary trees, we may assume the tree is full: a node with one child can be contracted, which shortens paths. Suppose a full tree has a leaf $x$ at maximum depth $D$ and a leaf $y$ at depth $d_y\le D-2$. Then the sibling of $x$ is also a leaf. Removing $x$ and its sibling saves $2D-(D-1)=D+1$, and giving $y$ two children costs $d_y+2\le D$, a strict decrease. Hence a minimiser has all leaves on two consecutive levels $D-1,D$, where $D$ is its maximum leaf depth; let $L_\ell$ be the number of leaves at depth $\ell$. Kraft's equality for full trees, $L_{D-1}2^{-(D-1)}+L_D2^{-D}=1$, together with $L_{D-1}+L_D=n$, gives $L_{D-1}=2^D-n\ge0$ and $L_D=2n-2^D\ge1$. So $2^{D-1}<n\le2^D$, i.e.\ $D=\cl{\log_2 n}=d$, and $L_{d-1}=2^d-n$, $L_d=2n-2^d$. Therefore $\sum_i d_i=(d-1)(2^d-n)+d(2n-2^d)=(d+1)n-2^d$. Every leaf of a tree of depth at most $d$ has $d_i\le d=\cl{\log_2 n}$, which gives $b_{\mathcal T}\le c$; the RFC~6962 tree has depth exactly $\cl{\log_2 n}$. At $n=2^d$ all three trees are perfect.
+(b,c) On the block $2^{d-1}<n\le2^d$, $b(n)=(S-h2^d)/n+h(d+1)$ is strictly decreasing if $2^d<r$, constant if $2^d=r$, and strictly increasing if $2^d>r$. Evaluating the block-$d$ formula at $n=2^{d-1}$ gives $S/2^{d-1}+h(d-1)=b(2^{d-1})$, so consecutive blocks join continuously. For $r>1$, the blocks with $d\le k^\star$ satisfy $2^d<r$, by the definition of $k^\star$. Block $k^\star+1$ is constant if $r=2^{k^\star+1}$ and increasing otherwise, and all later blocks are increasing. Hence $b$ strictly decreases on $\{1,\dots,2^{k^\star}\}$, is constant on $[2^{k^\star},2^{k^\star+1}]$ in the power-of-two case, and otherwise increases strictly. Its minimum value is $b(2^{k^\star})=c(\nopt)$. If $r\le1$, every block with $d\ge1$ is increasing and the minimiser is $n=1$. Combined with (a), $c(\nopt)=\min b\le\min b_{\mathrm{CT}}\le b_{\mathrm{CT}}(\nopt)=c(\nopt)$.
+(d) This is the strictly increasing case of the block formula.
+\end{proof}
+
+So padding does not change the best achievable cost, but it does change which sizes are worth using. For $S=3{,}373$ and $h=32$, a 200-leaf RFC~6962 tree costs 269.03\,B per record, less than $c(256)=269.18$\,B, and 97 of the sizes between 128 and 256 beat 256 in RFC~6962 trees. None of them beats $\nopt=64$. Theorem~\ref{thm:unpadded}(a) bounds the average per record; the worst-case record in an unpadded tree still carries $\cl{\log_2 n}$ path nodes.
+
+\begin{remark}[Engineering notes]
+(a) In R1 the per-record cost $S/n$ decreases monotonically, so the batch size is limited only by latency (Section~\ref{sec:latency}) and by how many records a single fault invalidates. (b) Leaf and interior hashes must be domain-separated, as in~\cite{rfc6962}, to prevent second-preimage attacks that present an interior node as a leaf. (c) Hashing is cheap. For SHA3-256 each 64-byte node input fits in one 136-byte block, i.e.\ one Keccak-$f[1600]$ permutation call. A signer builds a tree with $2n-1$ hash calls, about two per record, and a verifier recomputes $\cl{\log_2 n}+1$ hashes per record, negligible next to lattice signature verification (Section~\ref{sec:empirical}).
+\end{remark}
+
+\subsection{Latency-constrained batching}\label{sec:latency}
+
+\begin{lemma}[Batching delay]\label{lem:delay}
+Let transactions arrive as a Poisson process of rate $\lambda$, i.e.\ with i.i.d.\ $\mathrm{Exp}(\lambda)$ inter-arrival times, and let a batch be closed and signed when its $n$-th transaction arrives. Ignoring processing time, the mean delay per transaction is $(n-1)/(2\lambda)$: this is the average of the expected delays within each batch and, almost surely, the limit as $\nu\to\infty$ of the average delay over the first $\nu$ transactions.
+\end{lemma}
+\begin{proof}
+Within a batch the inter-arrival times $X_2,\dots,X_n$ are i.i.d.\ $\mathrm{Exp}(\lambda)$. The $i$-th transaction waits $W_i=\sum_{l=i+1}^{n}X_l$, so $\E[W_i]=(n-i)/\lambda$, and $\frac1n\sum_{i=1}^n\frac{n-i}{\lambda}=\frac{n-1}{2\lambda}$. Batches are i.i.d.\ cycles, so by the renewal-reward theorem this is also the long-run average over transactions.
+\end{proof}
+
+A mean-delay budget $D$ therefore admits batch sizes $n\le N:=\fl{1+2\lambda D}$.
+
+\begin{theorem}[Latency-constrained optimum]\label{thm:latency}
+Let $N\ge1$ and let $\nopt$ be as in Theorem~\ref{thm:batch}.
+(a) \emph{Padded trees.} If $N\ge\nopt$, the minimisers of $c$ over $\{1,\dots,N\}$ are the minimisers of Theorem~\ref{thm:batch} that do not exceed $N$. If $N<\nopt$ and $N=2^a$ is a power of two, $N$ is the unique minimiser. If $N<\nopt$ is not a power of two, let $a=\fl{\log_2 N}$. Then every minimiser lies in $\{2^a,N\}$: $N$ is the unique minimiser iff $S(2^{-a}-N^{-1})>h$, $2^a$ is iff the reverse strict inequality holds, and both are under equality.
+(b) \emph{Complete unpadded trees.} If $N<\nopt$, then $N$ itself is the unique minimiser of $b$ over $\{1,\dots,N\}$. If $N\ge\nopt$, the minimisers are those of Theorem~\ref{thm:unpadded}(c) that do not exceed $N$.
+\end{theorem}
+\begin{proof}
+(a) The case $N\ge\nopt$ is immediate. If $N<\nopt=2^{k^\star}$, then $a<k^\star$. By Step~1 of Theorem~\ref{thm:batch}, every $n\le2^a$ satisfies $c(n)\ge c(2^{\cl{\log_2 n}})$, and $g$ is strictly decreasing on $\{0,\dots,k^\star\}$. So $2^a$ is the unique minimiser over $\{1,\dots,2^a\}$, which settles the power-of-two case. On $(2^a,N]$, $\cl{\log_2 n}=a+1$ and $S/n$ decreases, so $N$ is the unique minimiser there. Finally, $c(N)-c(2^a)=h-S(2^{-a}-N^{-1})$.
+(b) By the proof of Theorem~\ref{thm:unpadded}, $b$ is strictly decreasing on $\{1,\dots,\nopt\}$.
+\end{proof}
+
+Part (b) does not extend to RFC~6962 trees, whose path lengths are not monotone in $n$. For LC-H1 with $N=17$, the RFC~6962 optimum is $n=16$ (338.8\,B per record), not $N=17$ (350.9\,B).
+
+\begin{example}\label{ex:latency}
+At PayShap's 2025 volume (Section~\ref{sec:case}) the average arrival rate is $\lambda\approx\LamPayShap$/s. With $D=\ExDelay$\,s, $N=\ExNct\ge\nopt=64$, so the unconstrained optimum is feasible. A single merchant gateway with $\lambda=1$/s and the same budget has $N=5$. For LC-H1 with padded trees, $S(2^{-2}-5^{-1})=168.65>32$, so the constrained optimum is $n=5$, not a power of two, with $c(5)=770.6$\,B against $c(4)=907.3$\,B. Unpadded trees cost $b(5)=751.4$\,B (complete) and $b_{\mathrm{CT}}(5)=757.8$\,B (RFC~6962).
+\end{example}
+
+\subsection{Timer-closed batching}
+
+Production systems often close batches on a timer rather than a count.
+
+\begin{proposition}[Timer-closed batches]\label{prop:timer}
+Let arrivals be Poisson of rate $\lambda$, let a batch be closed every $\tau$ seconds, and let an empty batch not be signed. With padded trees, the long-run R2 cost per record and the long-run mean delay per record are, almost surely,
+\[c_\tau=\frac{S\,(1-e^{-\lambda\tau})+h\,\E\bigl[Z\cl{\log_2 Z}\bigr]}{\lambda\tau},\qquad Z\sim\mathrm{Poisson}(\lambda\tau),\qquad \bar d_\tau=\tau/2 ,\]
+with $Z\cl{\log_2 Z}$ read as $0$ for $Z=0$. For complete unpadded trees, replace $Z\cl{\log_2 Z}$ by $(\cl{\log_2 Z}+1)Z-2^{\cl{\log_2 Z}}$ for $Z\ge1$, and by $0$ for $Z=0$.
+\end{proposition}
+\begin{proof}
+We use the standard window representation of a Poisson process of rate $\lambda$: the windows are independent, each holds $Z\sim\mathrm{Poisson}(\lambda\tau)$ arrivals, and given $Z=z$ the arrival offsets within the window, taken in random order, are i.i.d.\ uniform on $[0,\tau]$. So the windows are i.i.d.\ cycles. A window with $Z\ge1$ arrivals costs $S$ plus $h$ times the total path length, an empty window costs nothing, and the expected number of records per cycle is $\lambda\tau$. The renewal-reward theorem gives $c_\tau$. A record with offset $U$ waits $\tau-U$, so the expected total wait per window is $\lambda\tau\cdot\tau/2$, and the same theorem gives $\bar d_\tau=\tau/2$.
+\end{proof}
+
+At equal mean delay $D$, a count-triggered batcher may use any $n\le\fl{1+2\lambda D}$, and the timer uses $\tau=2D$. Both costs therefore depend on $\lambda$ and $D$ only through $u=\lambda D$.
+
+\begin{observation}\label{obs:timer}
+We evaluated both strategies on $\TvCgridN$ grid points $u\in[\TvCgridMin,\TvCgridMax]$ for Falcon-512, LC-H1 and LC-P1 ($h=32$). With padded trees, timer-closed batching was strictly cheaper only at points with $u\le\UstarFalcon$, $\UstarHone$ and $\UstarPone$ respectively; with complete unpadded trees, only at $u\le\UstarBalFalcon$, $\UstarBalHone$ and $\UstarBalPone$. At every larger grid point the count-triggered optimum was no worse. Below these thresholds the timer can win clearly, because a count-triggered batcher with $N=1$ cannot batch at all. For LC-H1 at $\lambda=1$/s and $D=0.4$\,s, counting costs $\TvCaCount$\,B against $\TvCaTimer$\,B for the timer, and at $\lambda=0.5$/s and $D=0.9$\,s, $\TvCbCount$\,B against $\TvCbTimer$\,B. At PayShap's rate with $D=\ExDelay$\,s ($u\approx32$), counting costs $\ExCct$\,B against $\ExCtt$\,B. This is a numerical finding, not a theorem. In practice a count trigger with a timeout combines both behaviours.
+\end{observation}
+
+\section{Security of the hybrid construction}\label{sec:security}
+
+\subsection{Composite signatures}
+
+Let $\Sig_1$ be Ed25519 and $\Sig_2$ ML-DSA-65, used with a FIPS~204 context string~\cite{fips204}, and let $H=\text{SHA3-512}$~\cite{fips202}. For a suite identifier $s$, an application context $\gamma$ with $|\gamma|\le1024$, and a 64-byte digest $\omega$, define
+\[\Fmt(s,\gamma,\omega)=\texttt{"LatticeCore-Composite-v1"}\cat\texttt{0x00}\cat\mathrm{len}_8(s)\cat s\cat\mathrm{len}_{16}(\gamma)\cat \gamma\cat \omega .\]
+The prefix is fixed, each variable-length field before $\omega$ carries a length prefix ($\mathrm{len}_{16}$ is big-endian), and $\omega$ is the last field, so $\Fmt$ is injective. Our verification script also checks this by round trip.
+
+\begin{definition}[LC-H1 composite signature]\label{def:lch1}
+$\KG$ runs both component key generators: $pk=(pk_1,pk_2)$, $sk=(sk_1,sk_2)$. To sign a message $(\gamma,m)$, compute $M'=\Fmt(\texttt{LC-H1},\gamma,H(m))$, $\sigma_1\leftarrow\Sign_1(sk_1,M')$ and $\sigma_2\leftarrow\Sign_2(sk_2,M';\,\mathit{ctx}_2)$ with $\mathit{ctx}_2=\texttt{"LatticeCore/LC-H1"}$, and output $(\sigma_1,\sigma_2)$. Verification accepts iff both components accept on $M'$ (and $\mathit{ctx}_2$).
+\end{definition}
+
+Our construction has the same shape as the composite \texttt{MLDSA65-Ed25519-SHA512}, specified in RFC~10073~\cite{rfc10073}, which builds $M'$ from a prefix, a label, the context and a SHA-512 pre-hash, and passes the label to ML-DSA as its context.
+
+\begin{theorem}[EUF-CMA: as strong as the stronger component]\label{thm:composite}
+Let $\mathcal A$ be an adversary against the EUF-CMA security of the composite $\Sig_C$ that makes $Q$ signing queries. The adversaries $\mathcal B_1$, $\mathcal B_2$ and the collision finder $\mathcal C$ constructed from $\mathcal A$ in the proof, each black-box in $\mathcal A$, satisfy
+\[\Adv^{\mathrm{euf\text{-}cma}}_{\Sig_C}(\mathcal A)\;\le\;\min\bigl\{\Adv^{\mathrm{euf\text{-}cma}}_{\Sig_1}(\mathcal B_1),\ \Adv^{\mathrm{euf\text{-}cma}}_{\Sig_2}(\mathcal B_2)\bigr\}+\Adv^{\mathrm{cr}}_{H}(\mathcal C).\]
+$\mathcal B_i$ makes $Q$ signing queries and runs in time $t_{\mathcal A}+t_{\KG_{3-i}}+Q\,t_{\Sign_{3-i}}+O(Q)$ hash evaluations. $\mathcal C$ runs in time $t_{\mathcal A}+t_{\KG_1}+t_{\KG_2}+Q(t_{\Sign_1}+t_{\Sign_2})+O(Q)$ hash evaluations.
+\end{theorem}
+\begin{proof}
+All three algorithms run $\mathcal A$ on $pk=(pk_1,pk_2)$, answer its queries $(\gamma_1,m_1),\dots,(\gamma_Q,m_Q)$, and receive its output $((\gamma^*,m^*),(\sigma_1^*,\sigma_2^*))$. Let $\mathsf{Coll}$ be the event that some $i$ has $\gamma_i=\gamma^*$, $m_i\ne m^*$ and $H(m_i)=H(m^*)$.
+
+\emph{Collision finder $\mathcal C$.} (1) Run $\KG_1,\KG_2$. (2) Run $\mathcal A$, answering each query honestly with the composite signing algorithm and recording the queries. (3) When $\mathcal A$ halts, search the recorded queries for an index $i$ with $\gamma_i=\gamma^*$, $m_i\ne m^*$ and $H(m_i)=H(m^*)$. Output $(m_i,m^*)$ if one exists and $\bot$ otherwise. The simulation is perfect, so $\Pr[\mathsf{Coll}]=\Adv^{\mathrm{cr}}_H(\mathcal C)$.
+
+\emph{Reduction $\mathcal B_1$ to $\Sig_1$.} $\mathcal B_1$ receives $pk_1$ and access to $\Sign_1(sk_1,\cdot)$. It runs $\KG_2$ and gives $(pk_1,pk_2)$ to $\mathcal A$. On query $(\gamma,m)$ it computes $M'=\Fmt(\texttt{LC-H1},\gamma,H(m))$, obtains $\sigma_1$ from its oracle, computes $\sigma_2\leftarrow\Sign_2(sk_2,M';\mathit{ctx}_2)$ and returns $(\sigma_1,\sigma_2)$. This simulation is perfect too. On output, $\mathcal B_1$ outputs $(M^{*\prime},\sigma_1^*)$ with $M^{*\prime}=\Fmt(\texttt{LC-H1},\gamma^*,H(m^*))$. If $\mathcal A$'s forgery is valid, then $\Vrfy_1(pk_1,M^{*\prime},\sigma_1^*)=1$. Freshness means $(\gamma^*,m^*)\ne(\gamma_i,m_i)$ for all $i$. If $\neg\mathsf{Coll}$, then $(\gamma^*,H(m^*))\ne(\gamma_i,H(m_i))$ for all $i$, and injectivity of $\Fmt$ shows that $M^{*\prime}$ was never queried, so $\mathcal B_1$ wins. Thus $\Adv_{\Sig_1}(\mathcal B_1)\ge\Pr[\mathcal A\text{ wins}\wedge\neg\mathsf{Coll}]\ge\Adv_{\Sig_C}(\mathcal A)-\Pr[\mathsf{Coll}]$.
+
+\emph{Reduction $\mathcal B_2$} is symmetric: it obtains $\sigma_2$ from its ML-DSA oracle, always with context $\mathit{ctx}_2$, computes $\sigma_1$ itself, and outputs $(M^{*\prime},\mathit{ctx}_2,\sigma_2^*)$, a fresh pair in the EUF-CMA game for ML-DSA with contexts. Both inequalities hold, so the minimum bounds $\Adv_{\Sig_C}(\mathcal A)-\Pr[\mathsf{Coll}]$.
+\end{proof}
+
+\begin{remark}
+The reductions are straight-line and black-box, use no rewinding, and need no random oracle. The theorem therefore holds in the standard model and against quantum adversaries that make classical signing queries; the component schemes' own proofs may use the (quantum) random-oracle model. Once a cryptographically relevant quantum computer exists, $\Adv_{\Sig_1}$ is large, and the bound reduces to that of ML-DSA-65 plus the collision resistance of SHA3-512. Conversely, a classical break of ML-DSA-65 leaves the security of Ed25519. This ``OR'' guarantee is the aim of hybrids~\cite{bhms17,rfc9955}, and RFC~10073 states it for its composites~\cite{rfc10073}. Theorem~\ref{thm:composite} proves it explicitly for this encoding.
+\end{remark}
+
+\subsection{Strong unforgeability is an ``AND'' property}
+
+\begin{proposition}\label{prop:suf}
+Say that $\Sig_i$ has correctness error $\delta_i$ if, for every message, an honest signature under a freshly generated key is rejected with probability at most $\delta_i$; perfect correctness is $\delta_i=0$.
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+\item If $\Sig_1$ signs deterministically, then for every $\mathcal A$ the adversaries constructed in the proof satisfy $\Adv^{\mathrm{suf\text{-}cma}}_{\Sig_C}(\mathcal A)\le\Adv^{\mathrm{suf\text{-}cma}}_{\Sig_1}(\mathcal B_1)+\Adv^{\mathrm{suf\text{-}cma}}_{\Sig_2}(\mathcal B_2)+\Adv^{\mathrm{cr}}_{H}(\mathcal C)$. In particular, $\Sig_C$ is SUF-CMA if both components are and $H$ is collision resistant.
+\item Let ML-DSA have correctness error $\delta_2$. An adversary that can recover the Ed25519 signing scalar of $pk_1$, for example with Shor's algorithm, breaks the SUF-CMA security of $\Sig_C$ with one signing query: it wins with at least the probability that recovery succeeds, minus $\delta_2$. Its own EUF-CMA advantage is~$0$, and EUF-CMA security still holds by Theorem~\ref{thm:composite}.
+\item Let $\Sig_i$ have correctness error $\delta_i$, and let $\varepsilon_i$ bound, for every key pair in the support of $\KG_i$ and every message, the probability that two independent signatures under $\Sig_i$ on that message coincide ($i=1,2$). Then an adversary with two signing queries breaks the SUF-CMA security of $\Sig_C$ with probability at least $(1-\varepsilon_1)(1-\varepsilon_2)-\delta_1-\delta_2$. So if both components sign probabilistically and have negligible correctness errors ($\varepsilon_i,\delta_i$ negligible), $\Sig_C$ is not SUF-CMA, even when both components are.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) Run $\mathcal B_1,\mathcal B_2,\mathcal C$ as in Theorem~\ref{thm:composite}. Assume $\neg\mathsf{Coll}$ and that $\mathcal A$ wins with $((\gamma^*,m^*),\sigma^*)$. If $(\gamma^*,m^*)$ was never queried, $\mathcal B_1$ wins as before. Otherwise let $I^*=\{i:(\gamma_i,m_i)=(\gamma^*,m^*)\}$. All $i\in I^*$ share the encoded message $M^{*\prime}$, and since $\Sig_1$ is deterministic, $\sigma_{1,i}=\bar\sigma_1:=\Sign_1(sk_1,M^{*\prime})$ for every $i\in I^*$. If $\sigma_1^*\ne\bar\sigma_1$, then $(M^{*\prime},\sigma_1^*)$ is a valid pair that $\mathcal B_1$'s oracle never returned (by injectivity and $\neg\mathsf{Coll}$), so $\mathcal B_1$ wins. If $\sigma_1^*=\bar\sigma_1$, freshness of the composite pair forces $\sigma_2^*\notin\{\sigma_{2,i}:i\in I^*\}$, which is exactly the set of answers $\mathcal B_2$'s oracle returned on $(M^{*\prime},\mathit{ctx}_2)$, so $\mathcal B_2$ wins. Summing the events gives the bound.
+(b) Query a signature $(\sigma_1,\sigma_2)$ on any $(\gamma,m)$. Whenever the signing scalar is recovered, use it to produce an Ed25519 signature $\sigma_1'\ne\sigma_1$ on the same $M'$ with a nonce other than the deterministic one. Verification checks only the group equation~\cite{rfc8032}, so this signature verifies; the RFC~8032 seed is not needed. Then $((\gamma,m),(\sigma_1',\sigma_2))$ was never returned, and it is valid unless the honest ML-DSA signature $\sigma_2$ is rejected, which happens with probability at most $\delta_2$. It is a signature on a queried message, so it does not win the EUF-CMA game.
+(c) Query $(\gamma,m)$ twice, obtaining $(\sigma_1,\sigma_2)$ and $(\sigma_1',\sigma_2')$. Given the keys, the four component signing runs are independent, so $\sigma_1\ne\sigma_1'$ and $\sigma_2\ne\sigma_2'$ with probability at least $(1-\varepsilon_1)(1-\varepsilon_2)$, and in that event the pair $(\sigma_1,\sigma_2')$ was never returned. It is valid unless the honest signature $\sigma_1$ or $\sigma_2'$ is rejected, which happens with probability at most $\delta_1+\delta_2$ by the union bound.
+\end{proof}
+
+\noindent Symmetrically, strong unforgeability also needs ML-DSA: an adversary that queries $(\gamma,m)$, obtains $(\sigma_1,\sigma_2)$ and then finds a valid ML-DSA signature $\sigma_2'\ne\sigma_2$ on the same $(M',\mathit{ctx}_2)$ outputs the composite forgery $((\gamma,m),(\sigma_1,\sigma_2'))$, which was never returned and is valid unless the honest $\sigma_1$ is rejected. Ed25519 as specified in RFC~8032 signs deterministically, and SUF-CMA holds for verifiers that perform the checks analysed in~\cite{brendel21}. So LC-H1 meets condition (a) before quantum computers arrive, and afterwards only EUF-CMA survives. RFC~10073 likewise notes that its composites are not SUF-CMA against a quantum adversary~\cite{rfc10073}. Part (a) makes explicit that determinism of one component is what rules out mix-and-match. The engineering consequence is that \emph{transaction identifiers, idempotency keys and deduplication keys must be computed over the signed content $M'$ (or $m$), never over signature bytes}: signatures become malleable once either component is broken. Properties beyond unforgeability, such as exclusive ownership and message binding~\cite{buff21}, are out of scope.
+
+\subsection{Stripping and cross-suite attacks}
+
+Suppose the same Ed25519 key is also used in the classical suite LC-C0, which encodes messages as $\Fmt(\texttt{LC-C0},\gamma,H(m))$. A \emph{stripping} attack removes $\sigma_2$ from an LC-H1 signature and presents $\sigma_1$ as an LC-C0 signature.
+
+\begin{proposition}[Suite separation]\label{prop:strip}
+Give an adversary $\mathcal A$ signing oracles for LC-H1 and LC-C0 under a shared Ed25519 key, and suppose it outputs a valid LC-C0 signature on some $(\gamma',m')$ never queried to the LC-C0 oracle. Then adversaries $\mathcal B,\mathcal C$ constructed from $\mathcal A$ satisfy $\Pr[\mathcal A\text{ succeeds}]\le\Adv^{\mathrm{euf\text{-}cma}}_{\Sig_1}(\mathcal B)+\Adv^{\mathrm{cr}}_H(\mathcal C)$. The same holds for the ML-DSA component, shared between LC-H1 and an ML-DSA-only suite, provided that suite differs from LC-H1 in its suite identifier or in its ML-DSA context string; the collision term is then for that suite's pre-hash.
+\end{proposition}
+\begin{proof}
+$\mathcal B$ forwards LC-C0 queries to its Ed25519 oracle as $\Fmt(\texttt{LC-C0},\gamma,H(m))$, and LC-H1 queries as $\Fmt(\texttt{LC-H1},\gamma,H(m))$ together with self-made ML-DSA signatures. The target $\Fmt(\texttt{LC-C0},\gamma',H(m'))$ differs from every LC-H1 encoding, because the suite fields differ and $\Fmt$ is injective. It differs from every LC-C0 query unless $H(m')=H(m_i)$ with $\gamma'=\gamma_i$ and $m'\ne m_i$; $\mathcal C$ runs the same simulation and outputs that collision. Otherwise $\mathcal B$ outputs a fresh Ed25519 forgery. For ML-DSA the roles of the components are exchanged: $\mathcal B$ makes the Ed25519 signatures itself, and the target differs from every LC-H1 input $(M',\mathit{ctx}_2)$ because the suite identifier or the context string differs.
+\end{proof}
+
+This is one form of weak non-separability~\cite{rfc9955}, which RFC~10073 also targets~\cite{rfc10073}. It assumes the verifier decides which suite to expect from the key's metadata and its own policy, never from a field in the signature. Otherwise an adversary could submit an LC-C0 signature where LC-H1 is required: a downgrade, not a forgery. Our prototype rejects any signature whose suite does not match the key. The ML-DSA clause concerns an ML-DSA-65-only suite: LC-P1 uses ML-DSA-87, so it cannot share a key with LC-H1.
+
+\subsection{Key establishment: X-Wing}
+
+LC-H1 uses X-Wing~\cite{xwing24} as specified in Internet-Draft~-11~\cite{xwingdraft}. An encapsulation key is the 1{,}216-byte string $pk=pk_M\cat pk_X$. Encapsulation computes $(ss_M,ct_M)\leftarrow\text{ML-KEM-768.Encaps}(pk_M)$, an ephemeral X25519 share $ct_X$ with shared value $ss_X$, and
+\[ss=\text{SHA3-256}\bigl(ss_M\cat ss_X\cat ct_X\cat pk_X\cat\textsf{XWingLabel}\bigr),\]
+with ciphertext $ct=ct_M\cat ct_X$ (1{,}120 bytes), where $\textsf{XWingLabel}$ is the 6-byte string \texttt{5c2e2f2f5e5c}. Our implementation reproduces all three test vectors published with draft~-11, covering key derivation, decapsulation and encapsulation (encapsulation component by component; Section~\ref{sec:empirical}).
+
+\begin{theorem}[Barbosa et al.~\cite{xwing24}, Theorems~1--3]\label{thm:xwing}
+Consider X-Wing as defined in~\cite{xwing24}, whose combiner places $\textsf{XWingLabel}$ \emph{first}.
+(i) \emph{Classical security, random-oracle model.} Model SHA3-256 as a random oracle and let $\mathsf N$ be the X25519 nominal group, with distribution distance $\Delta_{\mathsf N}<2^{-126}$. For every IND-CCA adversary $\mathcal A$ there are adversaries $\mathcal B,\mathcal D$ such that $\Adv^{\mathrm{ind\text{-}cca}}_{\text{X-Wing}}(\mathcal A)\le 2\Delta_{\mathsf N}+\Adv^{\mathrm{sdh}}_{\mathsf N}(\mathcal B)+\Adv^{\mathrm{c2pri}}_{\text{ML-KEM-768}}(\mathcal D)$. Here SDH is the strong Diffie--Hellman problem, $\mathcal B$ makes at most $2q_h$ DH-oracle queries for $q_h$ random-oracle queries, and C2PRI is ciphertext second-preimage resistance of ML-KEM-768.
+(ii) \emph{Post-quantum security, standard model.} For every $\mathcal A$ there are $\mathcal B,\mathcal C,\mathcal D,\mathcal E$ such that $\Adv^{\mathrm{ind\text{-}cca}}_{\text{X-Wing}}(\mathcal A)\le\Adv^{\mathrm{ind\text{-}cca}}_{\text{ML-KEM-768}}(\mathcal B)+\Adv^{\mathrm{ind\text{-}cca}}_{\text{ML-KEM-768}}(\mathcal C)+\Adv^{\mathrm{prf}}_{H}(\mathcal D)+\Adv^{\mathrm{prf}}_{H}(\mathcal E)+2\delta$, where $H$ is SHA3-256 keyed with the ML-KEM shared secret and $\delta$ is the correctness error of ML-KEM-768.
+(iii) \emph{C2PRI of ML-KEM-768.} With ML-KEM's internal hash functions $G$ and $J$ modelled as random oracles, $\Adv^{\mathrm{c2pri}}_{\text{ML-KEM-768}}\le(q_G+q_J+2)/2^{256}$.
+\end{theorem}
+
+\noindent We do not re-prove this result. Four remarks follow.
+\emph{Label position.} Draft~-11, and our implementation, place the label \emph{last}. In (i), SHA3-256 is a random oracle on fixed-length inputs. Moving a fixed 6-byte constant from the front to the back is a fixed injective re-encoding, and a random oracle composed with a fixed injection is again a random oracle, so the argument carries over unchanged. In (ii), the PRF assumption must be restated for the label-last layout, i.e.\ SHA3-256 keyed by its first 32 input bytes. That is a standard keyed-sponge assumption, but formally a different one from~\cite{xwing24}. The draft states its random-oracle bound for the label-last order in terms of ML-KEM-768's IND-CCA security and the gap-CDH security of Curve25519~\cite{xwingdraft}. We claim no more.
+\emph{The ML-KEM ciphertext is not hashed.} X-Wing deliberately omits $ct_M$ from the combiner; C2PRI in (i) is what makes this safe classically. Its authors stress that the omission is justified by the specifics of ML-KEM's Fujisaki--Okamoto transform and is not known to be safe for a generic KEM~\cite{xwing24,xwingdraft}. Generic combiners hash every ciphertext~\cite{ghp18,bbfgs19}, so substituting another lattice KEM would void Theorem~\ref{thm:xwing}.
+\emph{Conformance.} The theorem covers only byte-exact implementations, including the encapsulation-key check required by the draft.
+\emph{LC-P1} uses ML-KEM-1024 alone, whose IND-CCA security follows from the analysis behind FIPS~203~\cite{kyber18,fips203}.
+
+\section{Algorithm diversity after structured-lattice cryptanalysis}\label{sec:diversity}
+
+\subsection{The November--December 2026 developments}
+
+Anthropic's first paper gives quasi-polynomial-time quantum algorithms for module lattices of polylogarithmic rank over power-of-two cyclotomic rings: approximate SVP, SIVP and CVP within a factor linear in the dimension, random instances of search Module-LWE with short secret and error for suitable polynomial moduli, and, for NTRU lattices modulo $q$ with a key of norm below $\sqrt q$, the densest rank-one submodule, which contains the key~\cite{anthp1}. Its Lean statement for search Module-LWE has running time $2^{c\,k^{8}\log^2 n}$ for module rank $k$ and ring degree $n$, so the algorithm is quasi-polynomial in $n$ for fixed $k$, and its cost grows quickly with the rank. The paper states that the algorithms are galactic and not practical for the parameter sets of ML-KEM and ML-DSA; for ML-KEM-512 its Gaussian sampler is applied to lattices of rank over $\mathbb Z$ greater than $2^{10400}$~\cite{anthp1}. The other three papers extend the worst-case to average-case reductions of Ajtai and Regev to Gaussian widths below the smoothing parameter, prove a converse of the dual attack, and give a classical reduction from GapSVP within $\tilde O(n)$ to decision LWE~\cite{anthp2,anthp3,anthp4}. These results concern unstructured lattices and strengthen, rather than weaken, their foundations. The Cryptography Incident Review Group assessed the results before publication. It concluded that the attack falls far short of compromising ML-KEM and ML-DSA, noted that the speedup grows with the ring degree while the standards fix $n=256$ and scale the rank, reported Anthropic's statement that it had found no improvement in classical attacks or in quantum attacks on unstructured lattices, and recommended continuing the migration, choosing the highest security level each application supports, combining schemes with different mathematical foundations, and designing for agility~\cite{cirg26}. The NSA advisory announced on 2 December 2026 restates the CNSA~2.0 suite: ML-KEM-1024, ML-DSA-87, LMS or XMSS for firmware, AES-256 and SHA-384/512~\cite{nsapr26,nsaadv26}. Under CNSSP~15, as NSA's CNSA~2.0 FAQ summarises it, new acquisitions for national security systems must comply with CNSA~2.0 from 1 January 2027~\cite{cnsa2faq}. The advisory's inventory step flags EdDSA among the algorithms to be replaced~\cite{nsaadv26}. Earlier in 2026, Anthropic had reported an AI-found symmetry in the lattice signature HAWK that lowers the estimated cost of key recovery for HAWK-256 from $2^{64}$ to $2^{38}$, which its authors describe as halving the effective key size~\cite{anthhawk26}.
+
+\subsection{Consequences for the threat model}
+
+\paragraph{Hybrid is not diverse.} Theorem~\ref{thm:composite} gives an ``OR'' guarantee over Ed25519 and ML-DSA-65, and Theorem~\ref{thm:xwing}(ii) a post-quantum guarantee for X-Wing that rests on ML-KEM-768. Against a quantum adversary the classical component contributes nothing, so the post-quantum security of LC-H1 rests entirely on module lattices. Diversity against a future structured-lattice attack needs a second \emph{post-quantum} component with a different foundation: hash-based signatures (SLH-DSA~\cite{fips205}; LMS and XMSS~\cite{sp800208,rfc8554}), the code-based KEM HQC, which NIST selected in March 2025 and is standardising~\cite{nistir8545}, or KEMs on unstructured LWE such as FrodoKEM~\cite{frodo16}.
+
+\paragraph{Rank and degree.} The new algorithms gain as the ring degree grows at fixed rank, and their cost grows with the rank~\cite{anthp1,cirg26}. The standards fix $n=256$ and raise the rank for higher security levels. We do not claim that a higher rank is provably safer against these algorithms at $n=256$: their bounds are asymptotic and say nothing quantitative there. We follow CIRG's recommendation~\cite{cirg26} and use the highest parameter sets for long-lived records and keys. This is LC-P1, which coincides with CNSA~2.0. A CNSA~2.0 profile also requires SHA-384 or SHA-512, so its Merkle nodes are $h=48$ bytes; Table~\ref{tab:dual} includes that case.
+
+\paragraph{FN-DSA.} The NTRU result of~\cite{anthp1} applies asymptotically to the power-of-two cyclotomic rings used by Falcon~\cite{anthp1}. It does not affect the standard parameters, but it qualifies the recommendation of FN-DSA for QR payloads in Section~\ref{sec:case}: FN-DSA saves space, not diversity.
+
+\paragraph{Classical components.} LC-H1 keeps Ed25519 for protection against an unforeseen classical break of ML-DSA. Systems that must follow CNSA~2.0 cannot use it and should use LC-P1.
+
+\subsection{Dual anchoring of batch roots}
+
+For records that must stay verifiable for years, the batching of Section~\ref{sec:batch} makes diversity cheap. Let a batch of records $m_1,\dots,m_n$, $1\le n\le2^d$, be committed in a padded Merkle tree of fixed depth $d$ under a tree hash $H_{\mathrm{tree}}$ whose leaf, padding and interior inputs are domain-separated. Leaf $i$ hashes $(i,m_i)$, and each unused leaf $j$ holds $H_{\mathrm{tree}}$ of a padding input for position $j$, from a domain disjoint from leaf inputs. Let $\mathit{rt}$ be the root and $M_{\mathit{rt}}$ an injective encoding of the suite label LC-D1, a batch identifier and $\mathit{rt}$. In LC-D1 the root is signed twice: by the LC-H1 composite on the message $(\gamma_{\mathrm D},M_{\mathit{rt}})$, for a fixed application context $\gamma_{\mathrm D}$, and by an anchor scheme $\Sig_A$ (SLH-DSA or LMS) on the same message. A record carries its batch identifier, its index, its authentication path and the two root signatures. The verifier rejects paths of length $\ne d$ and indices outside the $2^d$ leaf positions, and otherwise accepts iff $M_{\mathit{rt}}$, for the recomputed root $\mathit{rt}$, verifies under both schemes.
+
+\begin{proposition}[Dual-anchored records]\label{prop:dual}
+Let $\mathcal A$ obtain dual-anchored signatures on batches of its choice, under batch identifiers of its choice (which it may reuse), and output a record $(i^*,m^*)$ that appears in no signed batch, with a batch identifier, a path and two root signatures, all accepted; let $\mathit{rt}^*$ be the recomputed root. Then adversaries $\mathcal B_P,\mathcal B_A,\mathcal C$ built from $\mathcal A$ satisfy
+\[\Pr[\mathcal A\text{ wins}]\le\min\bigl\{\Adv^{\mathrm{euf\text{-}cma}}_{\text{LC-H1}}(\mathcal B_P),\ \Adv^{\mathrm{euf\text{-}cma}}_{\Sig_A}(\mathcal B_A)\bigr\}+\Adv^{\mathrm{cr}}_{H_{\mathrm{tree}}}(\mathcal C),\]
+and, by Theorem~\ref{thm:composite} applied to $\mathcal B_P$, the minimum is at most\[\min\bigl\{\Adv^{\mathrm{euf\text{-}cma}}_{\Sig_1}(\mathcal B_1(\mathcal B_P)),\ \Adv^{\mathrm{euf\text{-}cma}}_{\Sig_2}(\mathcal B_2(\mathcal B_P)),\ \Adv^{\mathrm{euf\text{-}cma}}_{\Sig_A}(\mathcal B_A)\bigr\}+\Adv^{\mathrm{cr}}_{H}(\mathcal C(\mathcal B_P)),\]with $\Sig_1$ Ed25519, $\Sig_2$ ML-DSA-65 and $H$ SHA3-512.
+\end{proposition}
+\begin{proof}
+$\mathcal C$ runs $\mathcal A$ with keys it generates itself and answers batch queries honestly. If $M_{\mathit{rt}^*}$ was signed for some batch, injectivity gives the same batch identifier and the same root $\mathit{rt}^*$. The forged record $(i^*,m^*)$ and the honest leaf at position $i^*$ of that batch have different leaf-level inputs, even if that position is padding, because padding inputs come from a domain disjoint from leaf inputs; both paths have length $d$ and end at $\mathit{rt}^*$. Comparing the two hash chains from the leaves upwards, the first level at which the computed values agree yields two distinct inputs with the same hash. These two inputs have the same role, two leaf-level inputs or two interior inputs, because both chains have length $d$. $\mathcal C$ outputs this collision; it is an explicit collision finder for the unkeyed $H_{\mathrm{tree}}$ in the sense of Section~\ref{sec:prelim}. Without the separation of padding from leaf inputs, a record could be opened at a padding position with no collision at all. Otherwise $M_{\mathit{rt}^*}$ was never signed. $\mathcal B_P$ receives the LC-H1 public key and oracle, generates the anchor keys itself, simulates perfectly, and outputs $(M_{\mathit{rt}^*},\sigma_P^*)$, a fresh forgery. $\mathcal B_A$ is symmetric with the roles exchanged. Both reductions win whenever $\mathcal A$ wins without a collision, which gives the minimum.
+\end{proof}
+
+For LMS and XMSS the anchor advantage is bounded only if the signer never reuses a one-time key, which an HSM-held state counter must enforce~\cite{sp800208}. The cost of the anchor follows from Corollary~\ref{cor:bounds}. Let $F(S)=\min_n c_S(n)$ denote the optimal padded R2 cost for per-signature overhead $S$.
+
+\begin{corollary}[Cost of dual anchoring]\label{cor:dual}
+Let $h>0$, $S_2\ge0$ and $S_1/h>1$ (so $S_1>0$), and let $\varepsilon=1-\log_2(e\ln2)<0.0861$. Then
+\[\bigl|\,F(S_1+S_2)-F(S_1)-h\log_2\!\bigl(1+S_2/S_1\bigr)\bigr|\;\le\;\varepsilon h .\]
+The optimal batch size does not decrease, $\nopt(S_1+S_2)\ge\nopt(S_1)$, and in regime R1 the anchor costs exactly $S_2/n$ bytes per record.
+\end{corollary}
+\begin{proof}
+For every $S$ with $S/h>1$, Corollary~\ref{cor:bounds}(ii) gives $h(\log_2(S/h)+\log_2(e\ln2))\le F(S)\le h(\log_2(S/h)+1)$, and both $S_1$ and $S_1+S_2\ge S_1$ qualify. Applying the upper bound to $S_1+S_2$ and the lower bound to $S_1$ gives $F(S_1+S_2)-F(S_1)\le h\log_2(1+S_2/S_1)+\varepsilon h$. Applying the lower bound to $S_1+S_2$ and the upper bound to $S_1$ gives $F(S_1+S_2)-F(S_1)\ge h\log_2(1+S_2/S_1)-\varepsilon h$. Monotonicity of $\nopt$ follows from $k^\star=\max\{0,\cl{\log_2(S/h)}-1\}$, and the R1 statement from the cost $S/n$. The hypothesis $S_1/h>1$ cannot be dropped: for $h=4$, $S_1=1$ and $S_2=7$ the deviation is $5>\varepsilon h$.
+\end{proof}
+
+The absolute overhead depends only on the size ratio $S_2/S_1$, not on volume, and grows logarithmically in it, because the authentication path, which both signatures share, dominates the optimal cost. The bound is nearly tight: our verification script found deviations up to $0.0857h$. Table~\ref{tab:dual} evaluates it, writing $\rho=S_2/S_1$. Anchoring the LC-H1 composite with SLH-DSA-128s raises the optimal batch from $\DualHoneSlhNone$ to $\DualHoneSlhN$ records and the per-record cost from $\DualHoneSlhCone$ to $\DualHoneSlhC$\,B, an extra $\DualHoneSlhDelta$\,B ($+\DualHoneSlhRel\%$), whereas carrying the anchor on every record without batching would add 7{,}856\,B. Even SLH-DSA-256s adds only $\DualHoneSlhBigDelta$\,B ($+\DualHoneSlhBigRel\%$). In the CNSA-style pairing of ML-DSA-87 with LMS the extra cost is $\DualPoneLmsDelta$\,B ($+\DualPoneLmsRel\%$) at $h=32$ and $\DualPoneLmsHDelta$\,B at $h=48$.
+
+\input{generated/tab_dual.tex}
+
+\paragraph{Per-record accounting.} Table~\ref{tab:dual} uses the signature-only model of Section~\ref{sec:batch}: each record carries its authentication path and a share of the root signatures, and verifiers hold the public keys (referenced by key identifier, $\pi_j=0$). If each batch also carries its public keys, $S$ includes them: the LC-H1 composite becomes $S_1=5{,}357$\,B ($\nopt=128$, $265.9$\,B per record) and LC-D1 becomes $S_1+S_2=13{,}245$\,B ($\nopt=256$, $307.7$\,B), so the anchor adds $+16\%$ rather than $+\DualHoneSlhRel\%$. The prototype's actual encodings carry no public keys (verifiers are assumed to hold them), but add framing: length prefixes, suite labels and the batch header, 76--94\,B per batch on the root signatures and 16--17\,B per record on the authentication path. Measured at the batch sizes that are optimal when keys travel, they come to $\MeasHoneOneTwoEight$\,B per record for LC-H1 at $n=128$, $\MeasDoneTwoFiveSix$\,B for LC-D1 at $n=256$ ($+\MeasDualRel\%$), and $\MeasPoneOneTwoEight$\,B for the CNSA profile LC-P1 at $n=128$ with SHA-384 nodes. The unframed signature-only model gives 250.4, 299.9 and 372.1\,B at the same batch sizes, so framing adds about 17\,B per record; the closeness of $\MeasHoneOneTwoEight$\,B to the keys-travel figure of 265.9\,B is a coincidence. In the model the anchor adds 23\% when keys are cached and 16\% when they travel with each batch; the measured, framed encodings, without keys, give 19\% at these batch sizes.
+
+\paragraph{Signing cost and state.} Batching also amortises the slow hash-based signer. In our prototype (Section~\ref{sec:empirical}), one SLH-DSA-SHAKE-128s signature takes a median of $\SlhSignMs$\,ms (IQR $\SlhSignIqrMs$\,ms) on one core of the benchmark VM, so a core signs about $\SlhRootsPerCore$ roots per second. Verification takes $\SlhVerUs\,\mu$s per root. Optimised implementations are faster: NIST reports about 0.2\,s for SLH-DSA-SHA2-128s on a 3.1\,GHz Haswell core~\cite{dang25slh}. At 2025 card volume ($\LamCard$ transactions/s on average) with batches of 256, roots arrive at about $\CardRootRate$ per second, so one core at our measured speed is about $\CardSignerUtil\%$ utilised. This assumes a uniform arrival rate. Peaks several times the annual mean need either more signing cores (roots are independent, so signing parallelises across cores or HSM partitions) or larger batches, since the signing cost per root does not depend on $n$. For LMS the limit is state: a single H20 tree allows $2^{20}$ signatures, about twelve days at one root per second. A two-level HSS key (H20/H20, $2^{40}$ signatures) has 3{,}604-byte signatures, and its extra cost on ML-DSA-87 is $\DualPoneHssDelta$\,B ($+\DualPoneHssRel\%$).
+
+\paragraph{What dual anchoring does not cover.} It protects the authenticity of archived records. It does not protect confidentiality, which needs a KEM-level combination with a non-lattice or unstructured-lattice KEM such as HQC or FrodoKEM. Such a combiner must hash every ciphertext, because X-Wing's omission of the ML-KEM ciphertext is specific to ML-KEM (Section~\ref{sec:security}). Interactive messages that must be verified individually and immediately (regime R3) gain nothing from batching, so an anchor there would cost its full size.
+
+\section{Case study: South African retail payments}\label{sec:case}
+
+\paragraph{Data.} In a speech on 20 October 2026, the SARB Governor gave 2025 volumes of 507 million PayShap transactions (R485.6\,bn), 1.36 billion EFT credit transactions and 8.47 billion card transactions~\cite{kganyago2026}. These are 2025 figures, consistent with the totals as at 31 December 2025 in the SARB's National Payment System report~\cite{sarbnps2526}. With 365.25-day years, the average arrival rates are $\LamPayShap$/s, $\LamEFT$/s and $\LamCard$/s. No peak-to-average data were available to us, so we assume no peak factor and report bandwidth per 1{,}000 transactions per second. The retention horizon is the five-year minimum of FIC Act s23~\cite{ficact}. Every result scales linearly in the annual volume $\Lambda$.
+
+\paragraph{Which regime applies.} Record retention does not by itself require R2. If batches are archived whole, any record's path can be recomputed from its siblings, so R1 is the natural archival baseline. R2 is needed when a record must remain verifiable after its siblings are gone or are held elsewhere. One case is records handed to separate custodians: a merchant keeps its own receipt with its proof, and the bank keeps the rest. Another is records deleted at different times. FIC Act retention runs from the end of each business relationship or the conclusion of each transaction~\cite{ficact}, so a batch's records reach their deletion dates at different times, and once a record is deleted its siblings can no longer be re-proved from the batch alone. R2 stores exactly the sibling hashes such records need.
+
+\paragraph{Storage.} Table~\ref{tab:storage} and Figure~\ref{fig:storage} show the result. At card volume, one LC-H1 signature per record (R0) produces $\HoneCardRzeroYr$\,TB of tags per year, or $\HoneCardRzero$\,TB over five years, against $\CzeroCardRzero$\,TB for Ed25519. With individually verifiable records (R2) at the Theorem~\ref{thm:batch} optimum this falls to $\HoneCardRtwo$\,TB, a factor of $\HoneRtwoGain$. Retaining batches whole (R1) with a 1-second mean-delay budget gives $N=\HoneCardN$ records per batch and $\HoneCardRoneB$\,B per record. That is a factor of about $\HoneRoneGainCard$ at card volume and $\HoneRoneGainPS$ at PayShap volume, and the R1 total is nearly independent of volume, because the batch size grows with the arrival rate. Whether tag storage is a material cost depends on the payload size $P$ and on storage prices. Unbatched LC-H1 tags exceed the payload whenever $P<3{,}373$\,B, and batching removes most of this overhead.
+
+\input{generated/tab_storage.tex}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.62\linewidth]{figures/fig_storage.pdf}
+\caption{Five-year tag storage against annual volume for R0 (solid) and optimally batched R2 (dashed). For LC-C0 the two coincide because $\nopt=1$, and the LC-H1 and LC-P1 R2 lines nearly overlap.}\label{fig:storage}
+\end{figure}
+
+\paragraph{Bandwidth.} Each LC-H1 signature hop adds $\BWHone$\,MB/s per 1{,}000 transactions per second ($\BWPone$\,MB/s for LC-P1). At the average card rate that is about $\BWHoneCard$\,MB/s per hop, negligible on data-centre links even over several hops. Larger handshakes do raise latency on lossy last-mile links, through TCP congestion-window effects~\cite{sikeridis20,paquin20,kampanakis24}. That is a latency problem for interactive channels, not a capacity problem for the payment core.
+
+\paragraph{QR Codes.} The SARB's payments modernisation programme is rolling out interoperable QR payments on PayShap (``QR+''), starting with a cohort of first adopters~\cite{sarbpem2026}. A single QR Code symbol holds at most $\QRcapForty$ bytes in byte mode (version~40, error-correction level~L)~\cite{iso18004}. Table~\ref{tab:qr} shows that an ML-DSA-65 signature, and therefore the LC-H1 composite, fits in no single symbol even without a payload. ML-DSA-44 alone needs at least version~$\QRmldsaFourFourSig$ ($\QRcapThirtySix$ bytes at level~L; version~37 holds $\QRcapThirtySeven$), and with a 128-byte payload at least version~$\QRmldsaFourFourPay$. These are dense codes with minimal error correction. With the same payload, Falcon-512 fits version~20 at level~L. Structured Append, which splits a message across up to 16 symbols~\cite{iso18004}, carries the composite in $\QRcompositeSymbols$ version-40 symbols, at the price of scanning several large codes. An offline-verifiable signed QR payment request therefore wants FN-DSA once FIPS~206 is final (which saves space but adds no diversity, Section~\ref{sec:diversity}), multi-symbol codes, or a by-reference design in which the code carries a URL and a digest and the signature is fetched online. Merkle batching does not help, because a QR recipient is a distinct recipient (R3).
+
+\input{generated/tab_qr.tex}
+
+\section{Empirical measurements}\label{sec:empirical}
+
+We implemented the LatticeCore primitives in Go (\BenchGo, Cloudflare CIRCL \BenchCircl) and measured them on a shared cloud VM (\BenchCPU, \BenchCores~vCPU) on \BenchDate. Each benchmark was repeated $\BenchCount$ times, each run for $\BenchRunTime$. Table~\ref{tab:bench} and Figure~\ref{fig:bench} report the median and the interquartile range (IQR) across runs. The tables are regenerated from the prototype's JSON output at build time. The X-Wing implementation passes the three test vectors of draft~-11: key derivation and decapsulation through LatticeCore's own code, and encapsulation reproduced from the published randomness, because Go's \texttt{crypto/mlkem} does not expose derandomised encapsulation. Three measurements feed the model, and a fourth concerns the implementation.
+(1) ML-DSA-65 verification ($\VerMLDSA\,\mu$s) is faster in this implementation than Ed25519 verification ($\VerEd\,\mu$s). Composite verification costs $\VerH\,\mu$s against $\VerC\,\mu$s for LC-C0, so by Lemma~\ref{lem:ratio} a verification-bound node keeps at least a fraction $\VerRatioCH$ of its capacity. LC-C0 verification adds encoding and SHA3-512 work to raw Ed25519 verification ($\VerC$ against $\VerEd\,\mu$s).
+(2) With three composite verifications per transaction, one core sustains about $\TxPerCoreHThree$ transactions per second, more than two orders of magnitude above PayShap's average rate.
+(3) Composite signing ($\SignH\,\mu$s) is the most expensive LC-H1 primitive; the webhook and audit-log operations in Table~\ref{tab:bench} each include one composite signature, and ML-DSA-87 and SLH-DSA signing are slower still. At the R2 optimum $n=64$ it amortises to about $\SignHamort\,\mu$s per record, plus about two SHA3-256 calls per record to build the tree. A verifier of one record recomputes seven hashes ($\cl{\log_2 64}+1$).
+(4) An engineering finding. CIRCL \BenchCircl's AVX2 assembly for ML-DSA (\texttt{sign/internal/dilithium}) returns without \texttt{VZEROUPPER}. On x86-64 this leaves the upper halves of the YMM registers dirty, and the next legacy-SSE code on the same thread, including SHA-NI hashing in Go's \texttt{crypto/sha256}, pays a large state-transition penalty. (The committed run does not record the VM's CPU flags.) One ML-DSA-65 verification followed by 2{,}047 SHA-256 calls (a Merkle tree for $n=1024$) took a median of $\VzNoMs$\,ms; with a \texttt{VZEROUPPER} issued after each ML-DSA call it took $\VzYesMs$\,ms, a factor of about $\VzRatio$. Without the fix, batch verification costs would have been inflated by the same mechanism. The prototype issues \texttt{VZEROUPPER} after every ML-DSA call, guarded by CPU-feature detection (\texttt{internal/simdfix}). This changes no outputs, and arm64 is unaffected. We have reported the issue upstream as CIRCL issue \#740~\cite{circl740}.
+The implementation is a research prototype, not constant-time verified beyond its libraries, and not audited.
+
+\input{generated/tab_bench.tex}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{figures/fig_bench.pdf}
+\caption{Median single-core latency of signature and KEM operations in the prototype. Error bars show the interquartile range across runs.}\label{fig:bench}
+\end{figure}
+
+\FloatBarrier
+\section{Related work}\label{sec:related}
+
+\paragraph{Merkle aggregation and batch signatures.} Hash-tree aggregation of many items under one commitment goes back to Merkle~\cite{merkle89} and to time-stamping, where Haber and Stornetta linked documents by hashing~\cite{haberstornetta91} and Bayer, Haber and Stornetta aggregated each round's documents in a tree~\cite{bhs93}. Certificate Transparency~\cite{rfc6962}, tamper-evident history trees~\cite{crosbywallach09} and Merkle Tree Certificates~\cite{mtcdraft} use the same structure for logs and PKI. Aguilar-Melchor et al.\ formalise batch signatures, in which one inner signature authenticates a Merkle tree of messages. They prove unforgeability and privacy, and measure how batching raises the throughput of slow post-quantum signers in TLS at a modest cost in latency and signature size~\cite{batchsig24}. Our batch-size results complement such measurements with closed-form optima for padded and unpadded trees, and with latency-constrained and timer variants. The calculus is elementary. We have not found these closed forms stated in the sources above, but we make no stronger novelty claim.
+
+\paragraph{Hybrid signatures.} Bindel, Herath, McKague and Stebila studied combiners for hybrid signatures and the separability of their components~\cite{bhms17}. RFC~9955 catalogues hybrid-signature goals, including weak and strong non-separability~\cite{rfc9955}. RFC~10073 specifies composite ML-DSA, including \texttt{MLDSA65-Ed25519-\allowbreak SHA512} with a SHA-512 pre-hash and a domain-separating label. It states that its composites are EUF-CMA if at least one component is EUF-CMA and the pre-hash is collision resistant, that they are not SUF-CMA against quantum adversaries, and that they achieve weak non-separability~\cite{rfc10073}. Our LC-H1 encoding has the same structure. Theorem~\ref{thm:composite} and Propositions~\ref{prop:suf}--\ref{prop:strip} give explicit reductions for it, and make explicit the role of one deterministic component in excluding mix-and-match. The provable security of Ed25519, including SUF-CMA, is analysed in~\cite{brendel21}, and properties beyond unforgeability in~\cite{buff21}.
+
+\paragraph{AI-assisted cryptanalysis and diversity.} In 2026 Anthropic reported AI-found results on the lattice signature HAWK~\cite{anthhawk26} and published four papers on module and unstructured lattices with a Lean~4 formalisation~\cite{anthp1,anthp2,anthp3,anthp4}, assessed by CIRG~\cite{cirg26}. CIRG and the NSA both recommend algorithm diversity and agility~\cite{cirg26,nsaadv26}. Our contribution here is narrow: a cost bound showing that, under optimal batching, a hash-based anchor on archival records is cheap (Corollary~\ref{cor:dual}), together with the corresponding unforgeability reduction (Proposition~\ref{prop:dual}), which follows the standard Merkle-plus-signature argument.
+
+\paragraph{Hybrid key exchange and performance.} KEM combiners originate with Giacon, Heuer and Poettering~\cite{ghp18} and, for hybrid key exchange, with Bindel et al.~\cite{bbfgs19}. X-Wing~\cite{xwing24,xwingdraft} specialises the combiner to X25519 and ML-KEM-768. The performance of post-quantum authentication in TLS has been measured by Sikeridis et al.~\cite{sikeridis20}, Paquin et al.~\cite{paquin20} and Kampanakis and Childs-Klein~\cite{kampanakis24}. KEMTLS~\cite{kemtls20} removes handshake signatures altogether.
+
+\section{Limitations}\label{sec:limits}
+
+The cost model ignores protocol framing, compression and certificate chains. These add to $A$ but do not change the structure of the results. Poisson arrivals are a simplification: bursty traffic changes Lemma~\ref{lem:delay}, though not Theorems~\ref{thm:batch} and~\ref{thm:unpadded}, which are deterministic. Theorem~\ref{thm:unpadded} bounds average, not worst-case, per-record cost. The security results are reductions. They assume the component schemes are secure as stated and say nothing about side channels or implementation bugs. Their machine-checked versions cover classical adversaries only (Section~\ref{sec:conclusion}). Theorem~\ref{thm:xwing} is cited, not re-proved, and its standard-model part is stated in~\cite{xwing24} for the label-first layout. FN-DSA is not yet a final standard. Section~\ref{sec:diversity} relies on the published statements of~\cite{anthp1,anthp2,anthp3,anthp4,cirg26} for the scope of the new algorithms; we did not check their proofs or their Lean formalisation ourselves, and the cryptanalytic picture may change. Dual anchoring covers authenticity only. The comparison of timer-closed and count-triggered batching (Observation~\ref{obs:timer}) is numerical only, and the benchmarks come from a single shared virtual machine.
+
+\section{Conclusion}\label{sec:conclusion}
+
+For lattice signatures in payment systems, the cost that scales with volume and retention is authentication-tag storage. Bandwidth and CPU are not binding at national retail volumes, and ML-DSA-65, ML-DSA-87 and the LC-H1 composite exceed the capacity of a single QR Code symbol. When records must remain individually verifiable, the optimal Merkle batch size has a closed form, the power of two in $[S/2h,S/h)$ for $S/h>1$; for ML-DSA and the LC-H1 composite with 32-byte nodes it recovers more than 90\% of the tag overhead. When batches can be retained whole, much more is recovered. Against structured-lattice risk, hybridisation with a classical scheme adds no post-quantum diversity, but anchoring batch roots with a hash-based signature does, at a per-record cost of about $h\log_2(1+S_2/S_1)$ bytes, $\DualHoneSlhDelta$\,B for SLH-DSA-128s on LC-H1. On the security side, a forger's EUF-CMA advantage against a pre-hashed, length-prefixed Ed25519\,+\,ML-DSA-65 composite is at most the smaller of the advantages of the two component forgers built from it, plus a SHA3-512 collision term (Theorem~\ref{thm:composite}): the composite is at least as unforgeable as its stronger component, up to that term. Its strong unforgeability, however, disappears with the weaker component, so identifiers must never depend on signature bytes.
+
+\paragraph{Machine-checked results.} Every theorem, proposition, lemma and corollary of this paper except Theorem~\ref{thm:xwing}, which we cite, is machine-checked in Lean~4 within the scope stated here, and Definitions~\ref{def:overhead} and~\ref{def:lch1} are formalised. Observation~\ref{obs:timer} is numerical and is not checked. Appendix~\ref{app:lean} maps each result to its Lean module and main theorems.
+
+The project \texttt{lean-batching} (Lean v4.34.1, Mathlib \texttt{d13f23b}) formalises Definition~\ref{def:overhead} and the byte costs of R0--R3, and checks Proposition~\ref{prop:throughput} in the fluid model of its proof and Lemma~\ref{lem:ratio}. It checks Proposition~\ref{prop:smooth}, Theorems~\ref{thm:batch}, \ref{thm:unpadded} and~\ref{thm:latency}, the minimisers in Example~\ref{ex:latency}, and Corollaries~\ref{cor:bounds} and~\ref{cor:dual} for real $S$ and $h>0$ under the stated hypotheses. For the last sentence of Theorem~\ref{thm:batch} it checks the exact range: for $0<r\le1$, (ii) fails exactly when $r\le1/(2\ln2)$ (\texttt{nopt\_not\_mem\_floor\_ceil\_iff}). It checks Lemma~\ref{lem:delay} and Proposition~\ref{prop:timer} for the same process: arrivals with i.i.d.\ $\mathrm{Exp}(\lambda)$ inter-arrival times. For the proposition, Lean derives from this model the facts the proof uses about the windows: they are independent and identically distributed, each count is $\mathrm{Poisson}(\lambda\tau)$, and the expected total wait in a window is $\lambda\tau\cdot\tau/2$. The long-run cost per record and mean delay are proved as almost-sure limits. The conditional-uniformity property of the arrival offsets is not formalised, because the proof needs only the expected total wait.
+
+The project \texttt{lean-records} (Lean v4.36.0, VCVio \texttt{3bfc878}) formalises Definition~\ref{def:lch1}, with the byte layout of $\Fmt$ and abstract component schemes, and checks the injectivity of $\Fmt$, Theorem~\ref{thm:composite}, Propositions~\ref{prop:suf} and~\ref{prop:strip}, and both sentences of Proposition~\ref{prop:dual}. These are checked in VCVio's model: adversaries are classical, the component and root signature schemes are stateless standard-model schemes, and each bound holds for the explicit black-box reductions, collision finders and attacks of the proofs. The query count of Theorem~\ref{thm:composite}'s reductions is checked as a theorem (\texttt{queryCount\_main}$_1$, \texttt{queryCount\_main}$_2$); the attacks of Proposition~\ref{prop:suf}(b) and~(c) make one and two signing queries by construction; running times are not modelled. Facts about Ed25519 and ML-DSA enter as hypotheses: deterministic Ed25519 signing in Proposition~\ref{prop:suf}(a); in (b), an abstract key-recovery algorithm and the Ed25519 re-signing fact; in (c), the bounds $\varepsilon_i$ on two independent signatures coinciding. Parts (b) and (c) are checked with the components' correctness errors $\delta_i$ (VCVio's \texttt{SignatureAlg.Complete}), without assuming perfect correctness; they therefore also cover a model or implementation of ML-DSA that caps its rejection-sampling loop and rejects honest signatures with a small probability. In Proposition~\ref{prop:dual} the batch identifiers are chosen by the adversary and may be reused, and the anchor must be stateless, so SLH-DSA is covered and LMS is not. For the second sentence of Proposition~\ref{prop:dual}, Lean applies Theorem~\ref{thm:composite} to the reduction $\mathcal B_P$; there LC-H1 and the anchor sign the same root message, a pair of an application context and $M_{\mathit{rt}}$, and the instance with a fixed context $\gamma_{\mathrm D}$ is shown to meet the hypotheses. The Lean models are of the constructions as stated in this paper, not of the Go prototype.
+
+Not mechanised are the running times in Theorem~\ref{thm:composite}, the remarks (including the one on quantum adversaries after Theorem~\ref{thm:composite}), the work clauses of R1 and R3, the storage formula, Observation~\ref{obs:timer}, Theorem~\ref{thm:xwing}, and the numerical values in the tables and the text. Those values are computed by the paper's scripts, and \texttt{scripts/verify\_math.py} checks the closed forms numerically and recomputes by brute force the dual-anchoring table and most tree costs quoted in Section~\ref{sec:batch}. That a Lean statement says what the paper says cannot itself be machine-checked; Appendix~\ref{app:lean} gives the correspondence, and the repository holds clause-by-clause reviews of it written by separate AI agents (see the AI assistance disclosure). In both projects the build rejects any unproved step, an automated check confirms that every theorem listed in the project's axiom script depends only on Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), and continuous integration repeats the build and this check on every push that changes either project.
+
+\paragraph{Future work.} KEM-level diversity for confidentiality (Section~\ref{sec:diversity}) and an implementation and measurements of stateful hash-based anchors (LMS, XMSS) in the prototype are next.
+
+\section*{AI assistance disclosure}
+AI tools (large-language-model agents) wrote the Lean formalisation, the analysis and verification scripts and the prototype, drafted the text, and assisted with deriving and checking the proofs. The author reviewed the derivations, ran the verification scripts (\texttt{scripts/verify\_math.py}, which brute-forces or simulates every closed-form result in Sections~\ref{sec:model}--\ref{sec:batch} and Corollary~\ref{cor:dual}), checked every reference against its publisher or standards-body record, and takes responsibility for the content. Lean's kernel checks the proofs of the Lean formalisation (Section~\ref{sec:conclusion}). The referee reports in \texttt{research/reviews/}, including the clause-by-clause reviews of the Lean statements against this paper (Section~\ref{sec:conclusion}), were written by separate AI agents, not by human referees.
+
+\section*{Data and code availability}
+The repository \url{https://github.com/NitaiB1/latticecore-research}, which is public from the date this paper is posted, holds the paper, its scripts, the prototype and the Lean formalisation. In it, \texttt{paper/} holds this paper and its scripts, \texttt{pq-core/} the Go prototype and its benchmark runs, \texttt{lean-batching/} and \texttt{lean-records/} the two Lean projects with their axiom-check scripts (\texttt{lean-records/} also contains Lean work for a separate paper), and \texttt{research/reviews/} referee reports written by separate AI agents, including clause-by-clause reviews of the Lean statements against this paper. The version of the repository that accompanies this paper is \artefactversion. All tables and figures are generated by the scripts in \texttt{paper/scripts/} from the parameters in Table~\ref{tab:sizes}, the cited volume data and the prototype's benchmark output. The benchmark inputs are the committed run in \texttt{pq-core/results-xeon2-20261208/} (\texttt{bench.json}, \texttt{sizes.json}, \texttt{env.json}), which the build reads by default. Paths are relative, so the build runs unchanged on Linux and macOS (\texttt{make all}). The text and figures of this paper are released under the Creative Commons Attribution 4.0 International licence (CC~BY~4.0); the code, including the Lean formalisation, is released under the Apache License, Version~2.0.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\section{Lean formalisation map}\label{app:lean}
+
+Table~\ref{tab:lean} lists, for each machine-checked result, its Lean module and main theorems, and for the two formalised definitions the Lean definitions; Section~\ref{sec:conclusion} states the scope of each. Modules are files in the folders \texttt{LeanBatching/} and \texttt{LeanRecords/} of the two projects, and theorem names are given without the namespace prefix of their module; for example, \texttt{throughput\_le} stands for \texttt{LeanBatching.\allowbreak CostModel.\allowbreak throughput\_le}. Each module's header lists further lemmas, and each project's \texttt{scripts/PrintAxioms.lean} lists every declaration covered by the axiom check.
+
+\newcommand{\lthm}[1]{\texttt{#1}}
+\begin{table}[ht]\centering\small
+\caption{Paper results and the Lean theorems that check them.}\label{tab:lean}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{10.0cm}@{}}
+\toprule
+Paper & Module & Main theorems \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{\texttt{lean-batching} (Lean v4.34.1, Mathlib \texttt{d13f23b})}}\\
+Def.~\ref{def:overhead}, R0--R3 & \lthm{CostModel} & definitions \lthm{Overhead.A}, \lthm{Overhead.V}, \lthm{costR0}--\lthm{costR3}; theorem \lthm{costR0\_lt\_costR3} \\
+Prop.~\ref{prop:throughput} & \lthm{CostModel} & \lthm{throughput\_le}, \lthm{throughput\_isGreatest}, \lthm{signer\_le}, \lthm{signer\_isGreatest} \\
+Lemma~\ref{lem:ratio} & \lthm{CostModel} & \lthm{capacity\_ratio} \\
+Prop.~\ref{prop:smooth} & \lthm{Relaxation} & \lthm{frel\_unique\_minimiser}, \lthm{frel\_xstar}, \lthm{frel\_nat\_minimiser} \\
+Thm.~\ref{thm:batch} & \lthm{RealOptimum} & \lthm{kstarR\_eq\_max\_ceil\_logb}, \lthm{nopt\_isMinimiserR}, \lthm{minimisersR\_eq}, \lthm{minimiserR\_unique\_iff\textquotesingle}, \lthm{nopt\_octave}, \lthm{nopt\_mem\_floor\_ceil}, \lthm{nopt\_not\_mem\_floor\_ceil}, \lthm{nopt\_not\_mem\_floor\_ceil\_iff} \\
+Cor.~\ref{cor:bounds} & \lthm{RealOptimum} & \lthm{corR\_ratio}, \lthm{corR\_gap\_eq}, \lthm{corR\_gap\_le}, \lthm{FoptR\_bounds}, \lthm{FoptR\_eq\_upper\_iff}, \lthm{corR\_gain} \\
+Thm.~\ref{thm:unpadded}(a) & \lthm{Trees} & \lthm{sumDepth\_completeTree}, \lthm{bT\_eq\_bcomplete\_of\_close}, \lthm{close\_needs\_full}, \lthm{bcomplete\_eq}, \lthm{bcomplete\_le\_bT}, \lthm{bT\_le\_cpad}, \lthm{bct\_le\_cpad}, \lthm{bcomplete\_bct\_cpad\_pow} \\
+Thm.~\ref{thm:unpadded}(b)--(d) & \lthm{Unpadded} & \lthm{unpadded\_b}, \lthm{minimisersB\_of\_pow}, \lthm{minimisersB\_of\_not\_pow}, \lthm{unpadded\_d} \\
+Lemma~\ref{lem:delay} & \lthm{Delay} & \lthm{delay\_mean\_per\_batch}, \lthm{delay\_longrun}, \lthm{exists\_iid\_exp} \\
+Thm.~\ref{thm:latency}, Ex.~\ref{ex:latency} & \lthm{Unpadded} & \lthm{latency\_a\_ge}, \lthm{latency\_a\_pow}, \lthm{latency\_a\_subset}, \lthm{latency\_a\_N\_unique\_iff}, \lthm{latency\_a\_pow\_unique\_iff}, \lthm{latency\_a\_both\_iff}, \lthm{latency\_b\_lt}, \lthm{latency\_b\_ge}; \lthm{latency\_example\_padded}, \lthm{latency\_example\_complete} \\
+Prop.~\ref{prop:timer} & \lthm{Poisson}\allowbreak\lthm{Process} & \lthm{timer\_cost\_padded\_exp}, \lthm{timer\_cost\_complete\_exp}, \lthm{timer\_delay\_longrun\_records\_exp} (uses window lemmas from \lthm{Timer}) \\
+Cor.~\ref{cor:dual} & \lthm{DualCost} & \lthm{dual\_cost\_bound}, \lthm{dual\_cost\_bound\_of\_nonneg}, \lthm{dual\_cost\_bound\_fails}, \lthm{dual\_nopt\_mono}, \lthm{dual\_R1}, \lthm{epsDual\_lt} \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{\texttt{lean-records} (Lean v4.36.0, VCVio \texttt{3bfc878})}}\\
+Def.~\ref{def:lch1}, $\Fmt$ & \lthm{Composite} & definitions \lthm{composite}, \lthm{lcH1Scheme}; theorem \lthm{Fmt\_inj} \\
+Thm.~\ref{thm:composite} & \lthm{Composite} & \lthm{unforgeableAdvantage\_le}, \lthm{lcH1\_unforgeableAdvantage\_le}, \lthm{queryCount\_main}$_1$, \lthm{queryCount\_main}$_2$ \\
+Prop.~\ref{prop:suf} & \lthm{Composite} & (a) \lthm{strongUnforgeableAdvantage\_le}; (b) \lthm{recoveryProb\_sub\_le\_strongUnforgeableAdvantage}, \lthm{unforgeableAdvantage\_recoveryAdversary}; (c) \lthm{mixAndMatch\_sub\_le\_strongUnforgeableAdvantage} \\
+Prop.~\ref{prop:strip} & \lthm{Composite} & \lthm{stripAdvantageEd\_le}, \lthm{stripAdvantageML\_le}, \lthm{lcC0\_stripAdvantage\_le}, \lthm{mlDSA\_stripAdvantage\_le} \\
+Prop.~\ref{prop:dual} & \lthm{DualAnchorP1} & \lthm{prop\_dual}, \lthm{prop\_dual\_record}, \lthm{recompute\_padding\_confusion}; second sentence \lthm{prop\_dual\_second\_lcH1}, \lthm{prop\_dual\_lcH1}, \lthm{canonicalCtx\_hypotheses} \\
+\midrule
+\multicolumn{3}{@{}p{15.5cm}@{}}{\emph{Not mechanised}: Theorem~\ref{thm:xwing} (cited), Observation~\ref{obs:timer} (numerical), the remarks, running times, the work clauses of R1 and R3, the storage formula, numerical values.}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

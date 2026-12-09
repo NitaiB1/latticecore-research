@@ -1,0 +1,275 @@
+{
+  "note": "Sizes in bytes. secret_key is the expanded key held in memory (X-Wing: the 32-byte seed); secret_key_seed is what LatticeCore stores. LC-H1 KEM = X-Wing (draft-connolly-cfrg-xwing-kem-11, test vectors pass). *_encoded values include LatticeCore's self-describing header (version + suite ID + length prefixes).",
+  "primitives": [
+    {
+      "scheme": "X25519",
+      "kind": "kem",
+      "public_key": 32,
+      "secret_key": 32,
+      "ciphertext": 32,
+      "shared_secret": 32
+    },
+    {
+      "scheme": "ML-KEM-768",
+      "kind": "kem",
+      "public_key": 1184,
+      "secret_key": 2400,
+      "secret_key_seed": 64,
+      "ciphertext": 1088,
+      "shared_secret": 32
+    },
+    {
+      "scheme": "X-Wing",
+      "kind": "kem",
+      "public_key": 1216,
+      "secret_key": 32,
+      "secret_key_seed": 32,
+      "ciphertext": 1120,
+      "shared_secret": 32
+    },
+    {
+      "scheme": "ML-KEM-1024",
+      "kind": "kem",
+      "public_key": 1568,
+      "secret_key": 3168,
+      "secret_key_seed": 64,
+      "ciphertext": 1568,
+      "shared_secret": 32
+    },
+    {
+      "scheme": "Ed25519",
+      "kind": "sig",
+      "public_key": 32,
+      "secret_key": 64,
+      "secret_key_seed": 32,
+      "signature": 64
+    },
+    {
+      "scheme": "ML-DSA-65",
+      "kind": "sig",
+      "public_key": 1952,
+      "secret_key": 4032,
+      "secret_key_seed": 32,
+      "signature": 3309
+    },
+    {
+      "scheme": "ML-DSA-87",
+      "kind": "sig",
+      "public_key": 2592,
+      "secret_key": 4896,
+      "secret_key_seed": 32,
+      "signature": 4627
+    },
+    {
+      "scheme": "SLH-DSA-SHAKE-128s",
+      "kind": "sig",
+      "public_key": 32,
+      "secret_key": 64,
+      "signature": 7856
+    },
+    {
+      "scheme": "SLH-DSA-SHAKE-192s",
+      "kind": "sig",
+      "public_key": 48,
+      "secret_key": 96,
+      "signature": 16224
+    },
+    {
+      "scheme": "SLH-DSA-SHAKE-256s",
+      "kind": "sig",
+      "public_key": 64,
+      "secret_key": 128,
+      "signature": 29792
+    }
+  ],
+  "suites": [
+    {
+      "suite": "LC-H1",
+      "kem": "X-Wing (X25519+ML-KEM-768)",
+      "sig": "Ed25519+ML-DSA-65",
+      "kem_sizes": {
+        "public_key": 1216,
+        "private_key": 32,
+        "ciphertext": 1120,
+        "shared_secret": 32
+      },
+      "sig_sizes": {
+        "public_key": 1984,
+        "private_key_expanded": 4096,
+        "private_key_seed": 64,
+        "signature": 3373,
+        "encoded_public_key": 1995,
+        "encoded_signature": 3384
+      },
+      "measured_kem_public_key_encoded": 1225,
+      "measured_kem_ciphertext": 1120,
+      "measured_sig_public_key_encoded": 1995,
+      "measured_signature_encoded": 3384,
+      "webhook_header_bytes": 4555,
+      "envelope_overhead_bytes": 109
+    },
+    {
+      "suite": "LC-P1",
+      "kem": "ML-KEM-1024",
+      "sig": "ML-DSA-87",
+      "kem_sizes": {
+        "public_key": 1568,
+        "private_key": 64,
+        "ciphertext": 1568,
+        "shared_secret": 32
+      },
+      "sig_sizes": {
+        "public_key": 2592,
+        "private_key_expanded": 4896,
+        "private_key_seed": 32,
+        "signature": 4627,
+        "encoded_public_key": 2603,
+        "encoded_signature": 4638
+      },
+      "measured_kem_public_key_encoded": 1577,
+      "measured_kem_ciphertext": 1568,
+      "measured_sig_public_key_encoded": 2603,
+      "measured_signature_encoded": 4638,
+      "webhook_header_bytes": 6227,
+      "envelope_overhead_bytes": 109
+    },
+    {
+      "suite": "LC-C0",
+      "kem": "X25519",
+      "sig": "Ed25519",
+      "kem_sizes": {
+        "public_key": 32,
+        "private_key": 32,
+        "ciphertext": 32,
+        "shared_secret": 32
+      },
+      "sig_sizes": {
+        "public_key": 32,
+        "private_key_expanded": 64,
+        "private_key_seed": 32,
+        "signature": 64,
+        "encoded_public_key": 43,
+        "encoded_signature": 75
+      },
+      "measured_kem_public_key_encoded": 41,
+      "measured_kem_ciphertext": 32,
+      "measured_sig_public_key_encoded": 43,
+      "measured_signature_encoded": 75,
+      "webhook_header_bytes": 143,
+      "envelope_overhead_bytes": 109
+    }
+  ],
+  "batches": [
+    {
+      "suite": "LC-H1",
+      "n": 128,
+      "depth": 7,
+      "hash_bytes": 32,
+      "root_sig_encoded": 3449,
+      "proof_encoded": 240,
+      "per_record_encoded": 266.9453125,
+      "raw_S": 5357,
+      "per_record_raw_model": 265.8515625,
+      "unbatched_raw_S": 5357
+    },
+    {
+      "suite": "LC-H1",
+      "n": 256,
+      "depth": 8,
+      "hash_bytes": 32,
+      "root_sig_encoded": 3449,
+      "proof_encoded": 273,
+      "per_record_encoded": 286.47265625,
+      "raw_S": 5357,
+      "per_record_raw_model": 276.92578125,
+      "unbatched_raw_S": 5357
+    },
+    {
+      "suite": "LC-H1",
+      "n": 1024,
+      "depth": 10,
+      "hash_bytes": 32,
+      "root_sig_encoded": 3449,
+      "proof_encoded": 339,
+      "per_record_encoded": 342.3681640625,
+      "raw_S": 5357,
+      "per_record_raw_model": 325.2314453125,
+      "unbatched_raw_S": 5357
+    },
+    {
+      "suite": "LC-D1",
+      "anchor": "SLH-DSA-SHAKE-128s",
+      "n": 128,
+      "depth": 7,
+      "hash_bytes": 32,
+      "root_sig_encoded": 11323,
+      "proof_encoded": 240,
+      "per_record_encoded": 328.4609375,
+      "raw_S": 13245,
+      "per_record_raw_model": 327.4765625,
+      "unbatched_raw_S": 13245
+    },
+    {
+      "suite": "LC-D1",
+      "anchor": "SLH-DSA-SHAKE-128s",
+      "n": 256,
+      "depth": 8,
+      "hash_bytes": 32,
+      "root_sig_encoded": 11323,
+      "proof_encoded": 273,
+      "per_record_encoded": 317.23046875,
+      "raw_S": 13245,
+      "per_record_raw_model": 307.73828125,
+      "unbatched_raw_S": 13245
+    },
+    {
+      "suite": "LC-D1",
+      "anchor": "SLH-DSA-SHAKE-128s",
+      "n": 1024,
+      "depth": 10,
+      "hash_bytes": 32,
+      "root_sig_encoded": 11323,
+      "proof_encoded": 339,
+      "per_record_encoded": 350.0576171875,
+      "raw_S": 13245,
+      "per_record_raw_model": 332.9345703125,
+      "unbatched_raw_S": 13245
+    },
+    {
+      "suite": "LC-P1",
+      "n": 128,
+      "depth": 7,
+      "hash_bytes": 48,
+      "root_sig_encoded": 4719,
+      "proof_encoded": 352,
+      "per_record_encoded": 388.8671875,
+      "raw_S": 7219,
+      "per_record_raw_model": 392.3984375,
+      "unbatched_raw_S": 7219
+    },
+    {
+      "suite": "LC-P1",
+      "n": 256,
+      "depth": 8,
+      "hash_bytes": 48,
+      "root_sig_encoded": 4719,
+      "proof_encoded": 401,
+      "per_record_encoded": 419.43359375,
+      "raw_S": 7219,
+      "per_record_raw_model": 412.19921875,
+      "unbatched_raw_S": 7219
+    },
+    {
+      "suite": "LC-P1",
+      "n": 1024,
+      "depth": 10,
+      "hash_bytes": 48,
+      "root_sig_encoded": 4719,
+      "proof_encoded": 499,
+      "per_record_encoded": 503.6083984375,
+      "raw_S": 7219,
+      "per_record_raw_model": 487.0498046875,
+      "unbatched_raw_S": 7219
+    }
+  ]
+}

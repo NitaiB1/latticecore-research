@@ -1,0 +1,261 @@
+\begin{thebibliography}{33}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Aguilar-Melchor et~al.(2024)Aguilar-Melchor, Albrecht, Bailleux,
+  Bindel, Howe, H{\"u}lsing, Joseph, and Manzano]{bsr24}
+Carlos Aguilar-Melchor, Martin~R. Albrecht, Thomas Bailleux, Nina Bindel, James
+  Howe, Andreas H{\"u}lsing, David Joseph, and Marc Manzano.
+\newblock Batch signatures, revisited.
+\newblock In \emph{Topics in Cryptology -- CT-RSA 2024}, volume 14643 of
+  \emph{LNCS}, pages 163--186. Springer, 2024.
+\newblock \doi{10.1007/978-3-031-58868-6_7}.
+\newblock Cryptology ePrint Archive, Paper 2023/492.
+
+\bibitem[Alhemeiri(2026)]{wathiqa02}
+Mohamed Alhemeiri.
+\newblock Post-quantum evidence records with algorithm agility ({Wath\={\i}qa}
+  profile).
+\newblock Internet-Draft draft-alhemeiri-wathiqa-pqc-ers-02 (individual
+  submission), work in progress, October 2026.
+\newblock URL
+  \url{https://datatracker.ietf.org/doc/draft-alhemeiri-wathiqa-pqc-ers/}.
+
+\bibitem[Baboolal(2026)]{paper1}
+Nitai Baboolal.
+\newblock Amortising lattice authentication in retail payment systems: A cost
+  model, exact batching optima, hybrid security, and algorithm diversity.
+\newblock Companion paper, \texttt{paper/main.pdf} in the repository
+  \url{https://github.com/NitaiB1/latticecore-research}, release tag
+  \texttt{v1.0}, December 2026.
+
+\bibitem[Barbosa et~al.(2023)Barbosa, Dupressoir, Gr{\'e}goire, H{\"u}lsing,
+  Meijers, and Strub]{xmss23}
+Manuel Barbosa, Fran{\c{c}}ois Dupressoir, Benjamin Gr{\'e}goire, Andreas
+  H{\"u}lsing, Matthias Meijers, and Pierre-Yves Strub.
+\newblock Machine-checked security for {XMSS} as in {RFC} 8391 and {SPHINCS+}.
+\newblock In \emph{Advances in Cryptology -- CRYPTO 2023}, volume 14085 of
+  \emph{LNCS}, pages 421--454. Springer, 2023.
+\newblock \doi{10.1007/978-3-031-38554-4_14}.
+\newblock Cryptology ePrint Archive, Paper 2023/408.
+
+\bibitem[Barbosa et~al.(2024)Barbosa, Dupressoir, H{\"u}lsing, Meijers, and
+  Strub]{sphincs24}
+Manuel Barbosa, Fran{\c{c}}ois Dupressoir, Andreas H{\"u}lsing, Matthias
+  Meijers, and Pierre-Yves Strub.
+\newblock A tight security proof for {SPHINCS+}, formally verified.
+\newblock In \emph{Advances in Cryptology -- ASIACRYPT 2024}, volume 15487 of
+  \emph{LNCS}, pages 35--67. Springer, 2024.
+\newblock \doi{10.1007/978-981-96-0894-2_2}.
+
+\bibitem[Bindel and Hale(2023)]{bindelhale23}
+Nina Bindel and Britta Hale.
+\newblock A note on hybrid signature schemes.
+\newblock Cryptology ePrint Archive, Paper 2023/423, 2023.
+\newblock URL \url{https://eprint.iacr.org/2023/423}.
+
+\bibitem[Bindel et~al.(2017{\natexlab{a}})Bindel, Herath, McKague, and
+  Stebila]{bhms17}
+Nina Bindel, Udyani Herath, Matthew McKague, and Douglas Stebila.
+\newblock Transitioning to a quantum-resistant public key infrastructure.
+\newblock In \emph{Post-Quantum Cryptography -- PQCrypto 2017}, volume 10346 of
+  \emph{LNCS}, pages 384--405. Springer, 2017{\natexlab{a}}.
+\newblock \doi{10.1007/978-3-319-59879-6_22}.
+
+\bibitem[Bindel et~al.(2017{\natexlab{b}})Bindel, Herath, McKague, and
+  Stebila]{bhms17full}
+Nina Bindel, Udyani Herath, Matthew McKague, and Douglas Stebila.
+\newblock Transitioning to a quantum-resistant public key infrastructure.
+\newblock Cryptology ePrint Archive, Paper 2017/460, 2017{\natexlab{b}}.
+\newblock URL \url{https://eprint.iacr.org/2017/460}.
+\newblock ePrint version (a major revision) of the PQCrypto 2017 paper; the
+  figure and theorem numbers we cite are those of this version.
+
+\bibitem[Bindel et~al.(2026)Bindel, Hale, Connolly, and Driscoll]{rfc9955}
+Nina Bindel, Britta Hale, Deirdre Connolly, and Florence Driscoll.
+\newblock {Hybrid Signature Spectrums}.
+\newblock RFC 9955 (Informational), July 2026.
+
+\bibitem[Brendel et~al.(2021)Brendel, Cremers, Jackson, and Zhao]{brendel21}
+Jacqueline Brendel, Cas Cremers, Dennis Jackson, and Mang Zhao.
+\newblock The provable security of {Ed25519}: Theory and practice.
+\newblock In \emph{2021 IEEE Symposium on Security and Privacy (SP)}, pages
+  1659--1676, 2021.
+
+\bibitem[Buldas et~al.(2017)Buldas, Geihs, and Buchmann]{bgb17}
+Ahto Buldas, Matthias Geihs, and Johannes Buchmann.
+\newblock Long-term secure time-stamping using preimage-aware hash functions.
+\newblock Cryptology ePrint Archive, Paper 2017/754; ProvSec 2017, 2017.
+\newblock URL \url{https://eprint.iacr.org/2017/754}.
+
+\bibitem[de~Moura and Ullrich(2021)]{lean4}
+Leonardo de~Moura and Sebastian Ullrich.
+\newblock The {Lean} 4 theorem prover and programming language.
+\newblock In \emph{Automated Deduction -- CADE 28}, volume 12699 of
+  \emph{LNAI}, pages 625--635. Springer, 2021.
+\newblock \doi{10.1007/978-3-030-79876-5_37}.
+
+\bibitem[Devevey et~al.(2026{\natexlab{a}})Devevey, Guerreau, and
+  Rom{\'e}as]{devevey26}
+Julien Devevey, Morgane Guerreau, and Maxime Rom{\'e}as.
+\newblock Compact, efficient and non-separable hybrid signatures.
+\newblock In \emph{Post-Quantum Cryptography -- PQCrypto 2026}, volume 16492 of
+  \emph{LNCS}, pages 143--177. Springer, 2026{\natexlab{a}}.
+\newblock \doi{10.1007/978-3-032-22698-3_5}.
+\newblock Cryptology ePrint Archive, Paper 2025/2059.
+
+\bibitem[Devevey et~al.(2026{\natexlab{b}})Devevey, Guerreau, and
+  Rom{\'e}as]{devevey26slides}
+Julien Devevey, Morgane Guerreau, and Maxime Rom{\'e}as.
+\newblock Silithium -- a compact, efficient and non-separable hybrid signature.
+\newblock Slides, IRTF Crypto Forum Research Group (CFRG) session, IETF 126,
+  July 2026{\natexlab{b}}.
+\newblock URL
+  \url{https://datatracker.ietf.org/meeting/126/materials/slides-126-cfrg-sessb-silithium-a-compact-efficient-and-non-separable-hybrid-signature-00.pdf}.
+
+\bibitem[Dziembowski et~al.(2026)Dziembowski, Fabia{\'n}ski, Micciancio, and
+  Stefa{\'n}ski]{hopscotch26}
+Stefan Dziembowski, Grzegorz Fabia{\'n}ski, Daniele Micciancio, and Rafa{\l}
+  Stefa{\'n}ski.
+\newblock Game hopping in {Lean}.
+\newblock arXiv:2608.06261, 2026.
+\newblock URL \url{https://arxiv.org/abs/2608.06261}.
+
+\bibitem[Firsov et~al.(2020)Firsov, Buldas, Truu, and Laanoja]{firsov20}
+Denis Firsov, Ahto Buldas, Ahto Truu, and Risto Laanoja.
+\newblock Verified security of {BLT} signature scheme.
+\newblock In \emph{Proceedings of the 9th ACM SIGPLAN International Conference
+  on Certified Programs and Proofs (CPP 2020)}, pages 244--257, 2020.
+\newblock \doi{10.1145/3372885.3373828}.
+\newblock Cryptology ePrint Archive, Paper 2020/028. Authors' pre-print:
+  \url{https://firsov.ee/blt-verified/blt-verified.pdf}.
+
+\bibitem[Firsov et~al.(2021)Firsov, Lakk, and Truu]{firsov21}
+Denis Firsov, Henri Lakk, and Ahto Truu.
+\newblock Verified multiple-time signature scheme from one-time signatures and
+  timestamping.
+\newblock In \emph{2021 IEEE 34th Computer Security Foundations Symposium
+  (CSF)}, pages 1--13. IEEE, 2021.
+\newblock \doi{10.1109/CSF51468.2021.00051}.
+\newblock Cryptology ePrint Archive, Paper 2021/528.
+
+\bibitem[Geihs(2018)]{geihs18}
+Matthias Geihs.
+\newblock \emph{Long-Term Protection of Integrity and Confidentiality --
+  Security Foundations and System Constructions}.
+\newblock PhD thesis, Technische Universit{\"a}t Darmstadt, 2018.
+\newblock URL \url{https://tuprints.ulb.tu-darmstadt.de/id/eprint/8094}.
+\newblock urn:nbn:de:tuda-tuprints-80940.
+
+\bibitem[Geihs et~al.(2015)Geihs, Demirel, and Buchmann]{gdb15}
+Matthias Geihs, Denise Demirel, and Johannes Buchmann.
+\newblock On the security of long-lived archiving systems based on the evidence
+  record syntax.
+\newblock In \emph{Codes, Cryptology, and Information Security -- C2SI 2015},
+  volume 9084 of \emph{LNCS}, pages 27--44. Springer, 2015.
+
+\bibitem[Geihs et~al.(2016)Geihs, Demirel, and Buchmann]{gdb16}
+Matthias Geihs, Denise Demirel, and Johannes Buchmann.
+\newblock A security analysis of techniques for long-term integrity protection.
+\newblock In \emph{14th Annual Conference on Privacy, Security and Trust (PST
+  2016)}, pages 449--456. IEEE, 2016.
+\newblock \doi{10.1109/PST.2016.7906995}.
+
+\bibitem[Ghinea et~al.(2022)Ghinea, Kaczmarczyck, Pullman, Cretin, K{\"o}lbl,
+  Misoczki, Picod, Invernizzi, and Bursztein]{ghinea22}
+Diana Ghinea, Fabian Kaczmarczyck, Jennifer Pullman, Julien Cretin, Stefan
+  K{\"o}lbl, Rafael Misoczki, Jean-Michel Picod, Luca Invernizzi, and Elie
+  Bursztein.
+\newblock Hybrid post-quantum signatures in hardware security keys.
+\newblock Cryptology ePrint Archive, Paper 2022/1225, 2022.
+\newblock URL \url{https://eprint.iacr.org/2022/1225}.
+\newblock Published at the 4th ACNS Workshop on Secure Cryptographic
+  Implementation.
+
+\bibitem[Gondrom et~al.(2007)Gondrom, Brandner, and Pordesch]{rfc4998}
+Tobias Gondrom, Ralf Brandner, and Ulrich Pordesch.
+\newblock {Evidence Record Syntax (ERS)}.
+\newblock RFC 4998 (Proposed Standard), August 2007.
+
+\bibitem[Janneck(2025)]{janneck25}
+Jonas Janneck.
+\newblock Bird of prey: Practical signature combiners preserving strong
+  unforgeability.
+\newblock Cryptology ePrint Archive, Paper 2025/1844 (major revision of a paper
+  at EUROCRYPT 2026), 2025.
+\newblock URL \url{https://eprint.iacr.org/2025/1844}.
+
+\bibitem[Josefsson and Liusvaara(2017)]{rfc8032}
+Simon Josefsson and Ilari Liusvaara.
+\newblock {Edwards-Curve Digital Signature Algorithm (EdDSA)}.
+\newblock RFC 8032 (Informational), January 2017.
+
+\bibitem[Karagiannis(2026)]{karagiannis26}
+Konstantinos Karagiannis.
+\newblock Harvest-now, forge-later: Classical trust ends at removal, not
+  adoption.
+\newblock arXiv:2612.11354, December 2026.
+\newblock URL \url{https://arxiv.org/abs/2612.11354}.
+
+\bibitem[{National Institute of Standards and Technology}(2024)]{fips204}
+{National Institute of Standards and Technology}.
+\newblock Module-lattice-based digital signature standard.
+\newblock Federal Information Processing Standards Publication FIPS 204, NIST,
+  August 2024.
+
+\bibitem[Ounsworth et~al.(2026)Ounsworth, Gray, Pala, Klau{\ss}ner, and
+  Fluhrer]{rfc10073}
+Mike Ounsworth, John Gray, Massimiliano Pala, Jan Klau{\ss}ner, and Scott
+  Fluhrer.
+\newblock {Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA)
+  for Use in X.509 Public Key Infrastructure}.
+\newblock RFC 10073 (Proposed Standard), November 2026.
+\newblock URL \url{https://www.rfc-editor.org/info/rfc10073}.
+
+\bibitem[Rogaway(2006)]{rogaway06}
+Phillip Rogaway.
+\newblock Formalizing human ignorance: Collision-resistant hashing without the
+  keys.
+\newblock In \emph{Progress in Cryptology -- VIETCRYPT 2006}, volume 4341 of
+  \emph{LNCS}, pages 211--228. Springer, 2006.
+\newblock \doi{10.1007/11958239_14}.
+
+\bibitem[{The mathlib Community}(2020)]{mathlib20}
+{The mathlib Community}.
+\newblock The {Lean} mathematical library.
+\newblock In \emph{Proceedings of the 9th ACM SIGPLAN International Conference
+  on Certified Programs and Proofs (CPP 2020)}, pages 367--381, 2020.
+\newblock \doi{10.1145/3372885.3373824}.
+
+\bibitem[Tuma and Hopper(2024)]{vcvio24}
+Devon Tuma and Nicholas Hopper.
+\newblock {VCVio}: A formally verified forking lemma and {Fiat-Shamir}
+  transform, via a flexible and expressive oracle representation.
+\newblock Cryptology ePrint Archive, Paper 2024/1819, 2024.
+\newblock URL \url{https://eprint.iacr.org/2024/1819}.
+
+\bibitem[Tuma et~al.(2026)Tuma, Dao, Waters, Hicks, and Hopper]{vcvio26}
+Devon Tuma, Quang Dao, James Waters, Alexander Hicks, and Nicholas Hopper.
+\newblock {VCVio}: Verified cryptography in {Lean} via oracle effects and
+  handlers.
+\newblock Cryptology ePrint Archive, Paper 2026/899, 2026.
+\newblock URL \url{https://eprint.iacr.org/2026/899}.
+
+\bibitem[{VCVio contributors}(2026)]{vcviorepo}
+{VCVio contributors}.
+\newblock {VCVio}: a {Lean} 4 library for machine-checked cryptographic proofs.
+\newblock GitHub repository Verified-zkEVM/VCVio, commit
+  \nolinkurl{3bfc878317f0c86d485914776f66ea20d9904870}, 2026.
+\newblock URL \url{https://github.com/Verified-zkEVM/VCVio}.
+
+\bibitem[Zain(2026)]{zain26}
+Sara Zain.
+\newblock A machine-checked {EUF-CMA} proof for the hybrid {Fiat-Shamir}
+  signature scheme.
+\newblock Cryptology ePrint Archive, Paper 2026/1086, 2026.
+\newblock URL \url{https://eprint.iacr.org/2026/1086}.
+
+\end{thebibliography}

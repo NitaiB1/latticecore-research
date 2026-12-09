@@ -1,0 +1,40 @@
+\begin{table}[!htb]\centering\small
+\caption{Single-core latency of the prototype: median over 10 runs (each run 500ms) of the mean time per operation from Go's benchmark harness, with the interquartile range (IQR) across runs; ops/s $=10^6/$median. Platform: Intel(R) Xeon(R) Processor @ 2.30GHz, 2 vCPU, go1.25.0, CIRCL v1.6.5, linux/amd64. Messages are 256\,B unless noted. Shared cloud VM: treat as indicative, not as a cross-platform benchmark.}\label{tab:bench}
+\begin{tabular}{llrrr}\toprule
+Primitive / suite & operation & median $\mu$s & IQR & ops/s \\ \midrule
+X25519 & ECDH & 34.0 & 1.9 & 29\,401 \\
+ML-KEM-768 & Encaps & 43.2 & 2.9 & 23\,158 \\
+ML-KEM-768 & Decaps & 56.8 & 2.4 & 17\,600 \\
+ML-KEM-1024 & Encaps & 69.6 & 3.3 & 14\,377 \\
+ML-KEM-1024 & Decaps & 96.5 & 1.9 & 10\,358 \\
+Ed25519 & Sign & 17.6 & 0.7 & 56\,973 \\
+Ed25519 & Verify & 39.3 & 2.6 & 25\,448 \\
+ML-DSA-65 & Sign & 226.0 & 18.3 & 4\,425 \\
+ML-DSA-65 & Verify & 32.0 & 2.0 & 31\,281 \\
+ML-DSA-87 & Sign & 255.8 & 12.8 & 3\,909 \\
+ML-DSA-87 & Verify & 47.1 & 2.0 & 21\,235 \\
+SLH-DSA-SHAKE-128s & Sign & 765066.7 & 69212.6 & 1 \\
+SLH-DSA-SHAKE-128s & Verify & 740.2 & 23.5 & 1\,351 \\
+\midrule
+LC-C0 KEM & Encaps & 68.6 & 1.4 & 14\,581 \\
+LC-C0 KEM & Decaps & 33.7 & 0.9 & 29\,704 \\
+LC-C0 SIG & Sign & 18.4 & 1.9 & 54\,431 \\
+LC-C0 SIG & Verify & 44.2 & 7.1 & 22\,604 \\
+LC-H1 KEM & Encaps & 110.3 & 5.0 & 9\,067 \\
+LC-H1 KEM & Decaps & 94.0 & 7.0 & 10\,643 \\
+LC-H1 SIG & Sign & 237.9 & 18.6 & 4\,204 \\
+LC-H1 SIG & Verify & 75.7 & 7.7 & 13\,215 \\
+LC-P1 KEM & Encaps & 80.7 & 9.2 & 12\,389 \\
+LC-P1 KEM & Decaps & 101.4 & 2.7 & 9\,862 \\
+LC-P1 SIG & Sign & 251.1 & 9.8 & 3\,983 \\
+LC-P1 SIG & Verify & 47.3 & 3.0 & 21\,126 \\
+\midrule
+envelope LC-H1 & Seal (256\,B) & 1.9 & 0.2 & 537\,420 \\
+envelope LC-H1 & Open (256\,B) & 1.3 & 0.0 & 781\,968 \\
+envelope LC-H1 & Seal (4096\,B) & 4.7 & 0.3 & 212\,864 \\
+envelope LC-H1 & Open (4096\,B) & 3.0 & 0.4 & 335\,089 \\
+webhook LC-H1 & Sign (512\,B) & 257.4 & 9.2 & 3\,885 \\
+webhook LC-H1 & Verify (512\,B) & 78.0 & 1.9 & 12\,814 \\
+auditlog LC-H1 & Append (33\,B) & 256.0 & 24.1 & 3\,907 \\
+auditlog LC-H1 & Verify100 & 7852.9 & 671.1 & 127 \\
+\bottomrule\end{tabular}\end{table}

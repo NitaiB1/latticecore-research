@@ -1,0 +1,468 @@
+% Bibliography for paper 2.
+% Verification notes: every entry below was opened online on 9 December 2026 unless a
+% comment next to the entry says otherwise. "Opened" names the page actually read;
+% fields not shown on that page are marked in the comment. Anything not confirmed
+% online is marked UNVERIFIED. The notes were prepared with AI tools, as the paper's
+% AI assistance disclosure describes.
+
+% ---------------------------------------------------------------- batch signatures
+
+% Opened: https://eprint.iacr.org/2023/492 (authors, title), https://eprint.iacr.org/2023/492.pdf
+% (Fig. 3, Def. 3.2, Thm 5.1: EUF-CMA + q_s * SM-TCR, classical or quantum adversaries;
+% inner scheme signs (id, root, N); randomised leaves), and the Crossref record
+% https://api.crossref.org/works/10.1007%2F978-3-031-58868-6_7 (CT-RSA 2024, pp. 163-186, DOI).
+% LNCS volume 14643 from a dblp listing seen in search results (not opened).
+@inproceedings{bsr24,
+  author    = {Carlos Aguilar-Melchor and Martin R. Albrecht and Thomas Bailleux and Nina Bindel and James Howe and Andreas H{\"u}lsing and David Joseph and Marc Manzano},
+  title     = {Batch Signatures, Revisited},
+  booktitle = {Topics in Cryptology -- CT-RSA 2024},
+  series    = {LNCS},
+  volume    = {14643},
+  pages     = {163--186},
+  publisher = {Springer},
+  year      = {2024},
+  doi       = {10.1007/978-3-031-58868-6_7},
+  note      = {Cryptology ePrint Archive, Paper 2023/492}
+}
+
+% Companion paper, in the same repository as this paper (paper/main.pdf at release tag v1.0).
+@misc{paper1,
+  author       = {Nitai Baboolal},
+  title        = {Amortising Lattice Authentication in Retail Payment Systems: A Cost Model, Exact Batching Optima, Hybrid Security, and Algorithm Diversity},
+  howpublished = {Companion paper, \texttt{paper/main.pdf} in the repository \url{https://github.com/NitaiB1/latticecore-research}, release tag \texttt{v1.0}},
+  year         = {2026},
+  month        = dec
+}
+
+% ---------------------------------------------------------------- hybrid signatures
+
+% Opened: https://eprint.iacr.org/2017/460 (PQCrypto 2017) and https://eprint.iacr.org/2017/460.pdf
+% (Thm 6: concatenation unforgeable if either component is; Fig. 5 non-separability experiment
+% with recognizer; Sec. 4.1: concatenation is neither 1- nor 2-non-separable; Sec. 4.4: labels).
+% LNCS volume, pages and DOI as in paper 1's refs.bib (confirmed there on 8 Dec); the DOI also
+% appears in the Crossref reference list of devevey26 (search result, not opened). The reference
+% list of janneck25's EUROCRYPT 2026 chapter page (https://link.springer.com/chapter/10.1007/978-3-032-25317-0_8,
+% opened 9 Dec) gives PQCrypto 2017, pp. 384-405, DOI 10.1007/978-3-319-59879-6_22.
+@misc{bhms17full,
+  author       = {Nina Bindel and Udyani Herath and Matthew McKague and Douglas Stebila},
+  title        = {Transitioning to a Quantum-Resistant Public Key Infrastructure},
+  howpublished = {Cryptology ePrint Archive, Paper 2017/460},
+  year         = {2017},
+  url          = {https://eprint.iacr.org/2017/460},
+  note         = {ePrint version (a major revision) of the PQCrypto 2017 paper; the figure and theorem numbers we cite are those of this version}
+}
+% bhms17full: opened 9 Dec 2026 (eprint.iacr.org/2017/460 and its PDF): Fig. 5 is the non-separability
+% experiment with a recognizer, Thm 6 the concatenation combiner's unforgeability. In the shorter
+% proceedings-style PDF on the authors' site the same items are Fig. 3 and Thm 1.
+@inproceedings{bhms17,
+  author    = {Nina Bindel and Udyani Herath and Matthew McKague and Douglas Stebila},
+  title     = {Transitioning to a Quantum-Resistant Public Key Infrastructure},
+  booktitle = {Post-Quantum Cryptography -- PQCrypto 2017},
+  series    = {LNCS},
+  volume    = {10346},
+  pages     = {384--405},
+  publisher = {Springer},
+  year      = {2017},
+  doi       = {10.1007/978-3-319-59879-6_22}
+}
+
+% Opened: https://eprint.iacr.org/2023/423 (preprint; constructions "without the accompanying
+% formal security analysis").
+@misc{bindelhale23,
+  author       = {Nina Bindel and Britta Hale},
+  title        = {A Note on Hybrid Signature Schemes},
+  howpublished = {Cryptology ePrint Archive, Paper 2023/423},
+  year         = {2023},
+  url          = {https://eprint.iacr.org/2023/423}
+}
+
+% Opened: https://www.rfc-editor.org/info/rfc9955 (Informational, July 2026, DOI; WNS in
+% Sec. 1.3.3, SNS in Sec. 1.3.4).
+@misc{rfc9955,
+  author       = {Nina Bindel and Britta Hale and Deirdre Connolly and Florence Driscoll},
+  title        = {{Hybrid Signature Spectrums}},
+  howpublished = {RFC 9955 (Informational)},
+  publisher    = {RFC Editor},
+  year         = {2026},
+  month        = jul,
+  doi          = {10.17487/RFC9955}
+}
+
+% Opened: https://www.rfc-editor.org/info/rfc10073 (Proposed Standard, November 2026; Prefix,
+% Label, M' formula) and https://www.rfc-editor.org/rfc/rfc10073.html (Sec. 9.2.1 EUF-CMA,
+% 9.2.3 non-separability, 9.3 key reuse, 9.4 Prefix mitigation; Label passed as ML-DSA ctx).
+% No DOI shown on the page; the DOI below is from the Crossref record
+% https://api.crossref.org/works/10.17487/RFC10073 (opened 9 Dec; title matches).
+@misc{rfc10073,
+  author       = {Mike Ounsworth and John Gray and Massimiliano Pala and Jan Klau{\ss}ner and Scott Fluhrer},
+  title        = {{Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 Public Key Infrastructure}},
+  howpublished = {RFC 10073 (Proposed Standard)},
+  publisher    = {RFC Editor},
+  year         = {2026},
+  month        = nov,
+  doi          = {10.17487/RFC10073},
+  url          = {https://www.rfc-editor.org/info/rfc10073}
+}
+
+% Opened: https://eprint.iacr.org/2022/1225 (venue: 4th ACNS Workshop on Secure Cryptographic
+% Implementation; revised 2023-08-22) and https://eprint.iacr.org/2022/1225.pdf (Def. 4,
+% U_label, strong nesting with a 32-byte label, Thm 1). Workshop year not shown on the page.
+@misc{ghinea22,
+  author       = {Diana Ghinea and Fabian Kaczmarczyck and Jennifer Pullman and Julien Cretin and Stefan K{\"o}lbl and Rafael Misoczki and Jean-Michel Picod and Luca Invernizzi and Elie Bursztein},
+  title        = {Hybrid Post-Quantum Signatures in Hardware Security Keys},
+  howpublished = {Cryptology ePrint Archive, Paper 2022/1225},
+  year         = {2022},
+  url          = {https://eprint.iacr.org/2022/1225},
+  note         = {Published at the 4th ACNS Workshop on Secure Cryptographic Implementation}
+}
+
+% Opened: https://eprint.iacr.org/2025/1844 (title, author, "major revision of an IACR
+% publication in EUROCRYPT 2026", revised 2026-02-27, no newer revision) and the ePrint PDF
+% https://eprint.iacr.org/2025/1844.pdf (cached copy retrieved 29 Sep 2026, later than the last
+% revision; read on 8 and 9 Dec): Definition 17 "Non-Separability" and Figure 8 (Appendix A, p. 25)
+% give the games tau-wNS (with a recognizer) and tau-sNS, with no freshness condition, no context
+% strings and no component signing oracle. The EUROCRYPT 2026 version (LNCS 16542, pp. 222-250,
+% DOI 10.1007/978-3-032-25317-0_8; chapter page opened 9 Dec) is paywalled, and whether it
+% contains Appendix A is not known, so the ePrint version is cited.
+@misc{janneck25,
+  author       = {Jonas Janneck},
+  title        = {Bird of Prey: Practical Signature Combiners Preserving Strong Unforgeability},
+  howpublished = {Cryptology ePrint Archive, Paper 2025/1844 (major revision of a paper at EUROCRYPT 2026)},
+  year         = {2025},
+  url          = {https://eprint.iacr.org/2025/1844}
+}
+
+% Opened: https://eprint.iacr.org/2025/2059 (abstract: the notion Hybrid EU-CMA covers
+% cross-protocol, separability and recombination attacks; Fiat-Shamir hybrids from two
+% identification schemes), the Crossref record
+% https://api.crossref.org/works/10.1007%2F978-3-032-22698-3_5 (Post-Quantum Cryptography, LNCS,
+% pp. 143-177, online 10 April 2026) and https://pqshield.com/publications/compact-efficient-and-non-separable-hybrid-signatures/
+% (source: PQCrypto) and https://cyber.gouv.fr/nous-connaitre/publications/publications-scientifiques/compact-efficient-and-non-separable-hybrid-signatures/
+% (model covers reuse of the same keys for classical, hybrid and PQ signatures; PQCrypto 2026,
+% Saint-Malo). The paper's PDF and the Springer chapter page could not be opened, so the formal
+% definition of Hybrid EU-CMA, and its number, are UNVERIFIED; paper 2 gives no number for it.
+% Volume (checked 9 Dec): the chapter's Crossref record links it to the book DOI
+% 10.1007/978-3-032-22698-3, whose Crossref record is "PQCrypto 2026 ... Proceedings, Part II";
+% booksellers' listings of that Part II (ISBN 978-3-032-22697-6) give LNCS volume 16492.
+@inproceedings{devevey26,
+  author    = {Julien Devevey and Morgane Guerreau and Maxime Rom{\'e}as},
+  title     = {Compact, Efficient and Non-separable Hybrid Signatures},
+  booktitle = {Post-Quantum Cryptography -- PQCrypto 2026},
+  series    = {LNCS},
+  volume    = {16492},
+  pages     = {143--177},
+  publisher = {Springer},
+  year      = {2026},
+  doi       = {10.1007/978-3-032-22698-3_5},
+  note      = {Cryptology ePrint Archive, Paper 2025/2059}
+}
+
+% Opened 9 Dec: the slides PDF at the URL below (cached copy retrieved 9 Dec): title "Silithium -
+% A Compact, Efficient and Non-separable Hybrid Signature", authors J. Devevey, M. Guerreau and
+% M. Romeas, dated 22 July 2026; the slide "Backward Compatibility" generates traditional and
+% post-quantum key pairs, gives the adversary a traditional and a hybrid signing oracle (the
+% traditional one may be replaced or joined by a post-quantum one), counts as a forgery a valid
+% signature for scheme X on a message not queried to X's oracle, and calls the game "stronger than
+% non-separability". Meeting (IETF 126, CFRG session) from the URL; the slides do not name it.
+@misc{devevey26slides,
+  author       = {Julien Devevey and Morgane Guerreau and Maxime Rom{\'e}as},
+  title        = {Silithium -- A Compact, Efficient and Non-separable Hybrid Signature},
+  howpublished = {Slides, IRTF Crypto Forum Research Group (CFRG) session, IETF 126},
+  year         = {2026},
+  month        = jul,
+  url          = {https://datatracker.ietf.org/meeting/126/materials/slides-126-cfrg-sessb-silithium-a-compact-efficient-and-non-separable-hybrid-signature-00.pdf}
+}
+
+% Opened: https://eprint.iacr.org/2026/1086 (EasyCrypt, FS-FS shared-challenge hybrid,
+% EUF-CMA in the ROM; preprint, last revised 2026-09-01).
+@misc{zain26,
+  author       = {Sara Zain},
+  title        = {A Machine-Checked {EUF-CMA} Proof for the Hybrid {Fiat-Shamir} Signature Scheme},
+  howpublished = {Cryptology ePrint Archive, Paper 2026/1086},
+  year         = {2026},
+  url          = {https://eprint.iacr.org/2026/1086}
+}
+
+% ---------------------------------------------------------------- components
+
+% Opened: https://csrc.nist.gov/pubs/fips/204/final (title, date, DOI). The context-string
+% details used in the text (|ctx| <= 255, empty default) were read in the FIPS 204 PDF
+% https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf (cached copy retrieved 8 Dec 2026);
+% the PDF was not re-opened on 9 Dec.
+@techreport{fips204,
+  author      = {{National Institute of Standards and Technology}},
+  title       = {Module-Lattice-Based Digital Signature Standard},
+  institution = {NIST},
+  type        = {Federal Information Processing Standards Publication},
+  number      = {FIPS 204},
+  year        = {2024},
+  month       = aug,
+  doi         = {10.6028/NIST.FIPS.204}
+}
+
+% Opened: https://www.rfc-editor.org/info/rfc8032 (Informational, January 2017, DOI).
+@misc{rfc8032,
+  author       = {Simon Josefsson and Ilari Liusvaara},
+  title        = {{Edwards-Curve Digital Signature Algorithm (EdDSA)}},
+  howpublished = {RFC 8032 (Informational)},
+  publisher    = {RFC Editor},
+  year         = {2017},
+  month        = jan,
+  doi          = {10.17487/RFC8032}
+}
+
+% Opened: https://cispa.de/en/research/publications/53200-the-provable-security-of-ed25519-theory-and-practice
+% (title, authors, IEEE S&P 2021). Pages as in paper 1's refs.bib (not shown on the page opened).
+@inproceedings{brendel21,
+  author    = {Jacqueline Brendel and Cas Cremers and Dennis Jackson and Mang Zhao},
+  title     = {The Provable Security of {Ed25519}: Theory and Practice},
+  booktitle = {2021 IEEE Symposium on Security and Privacy (SP)},
+  pages     = {1659--1676},
+  year      = {2021}
+}
+
+% Opened: https://eprint.iacr.org/2006/281 (VIETCRYPT 2006; explicit-reduction approach to
+% unkeyed collision resistance). LNCS volume, pages and DOI as in paper 1's refs.bib. Pages
+% 211-228 confirmed by Crossref (opened 9 Dec); Crossref gives the title as "Formalizing Human
+% Ignorance" only, the subtitle being ePrint's.
+@inproceedings{rogaway06,
+  author    = {Phillip Rogaway},
+  title     = {Formalizing Human Ignorance: Collision-Resistant Hashing without the Keys},
+  booktitle = {Progress in Cryptology -- VIETCRYPT 2006},
+  series    = {LNCS},
+  volume    = {4341},
+  pages     = {211--228},
+  publisher = {Springer},
+  year      = {2006},
+  doi       = {10.1007/11958239_14}
+}
+
+% ---------------------------------------------------------------- long-term integrity
+
+% Opened: https://www.rfc-editor.org/info/rfc4998 (Proposed Standard, August 2007, DOI;
+% timestamp renewal and hash-tree renewal).
+@misc{rfc4998,
+  author       = {Tobias Gondrom and Ralf Brandner and Ulrich Pordesch},
+  title        = {{Evidence Record Syntax (ERS)}},
+  howpublished = {RFC 4998 (Proposed Standard)},
+  publisher    = {RFC Editor},
+  year         = {2007},
+  month        = aug,
+  doi          = {10.17487/RFC4998}
+}
+
+% Opened: author full version https://download.hrz.tu-darmstadt.de/pub/FB20/Dekanat/Publikationen/Crossing/ism_springer.pdf
+% (footnote: published at PST 2016; SetTime, validity periods, CompromiseTSA, ProgramHash,
+% Thm 2 with constant c) and https://researchr.org/publication/GeihsDB16 (PST 2016, pp. 449-456,
+% IEEE). DOI from the unpaywall redirect for 10.1109/PST.2016.7906995 to IEEE Xplore document
+% 7906995 (the Xplore page itself returned no content).
+@inproceedings{gdb16,
+  author    = {Matthias Geihs and Denise Demirel and Johannes Buchmann},
+  title     = {A Security Analysis of Techniques for Long-Term Integrity Protection},
+  booktitle = {14th Annual Conference on Privacy, Security and Trust (PST 2016)},
+  pages     = {449--456},
+  publisher = {IEEE},
+  year      = {2016},
+  doi       = {10.1109/PST.2016.7906995}
+}
+
+% Opened: https://tuprints.ulb.tu-darmstadt.de/8094 (record: title, author, 2018, PhD thesis,
+% TU Darmstadt, URN) and the full text at https://inspirehep.net/files/e9a785c8478dbc8c96a9962269e5aad2
+% (Construction 4.1, Definition 4.3, Theorem 4.2 on p. 30). That the mirror is byte-identical
+% to the tuprints file is UNVERIFIED (tuprints PDF behind a bot wall).
+@phdthesis{geihs18,
+  author = {Matthias Geihs},
+  title  = {Long-Term Protection of Integrity and Confidentiality -- Security Foundations and System Constructions},
+  school = {Technische Universit{\"a}t Darmstadt},
+  year   = {2018},
+  note   = {urn:nbn:de:tuda-tuprints-80940},
+  url    = {https://tuprints.ulb.tu-darmstadt.de/id/eprint/8094}
+}
+
+% Opened: https://download.hrz.tu-darmstadt.de/pub/FB20/Dekanat/Publikationen/Crossing/GDB15.pdf
+% (ERS proved secure in the Canetti et al. long-lived framework, timestamp and hash refresh) and
+% https://researchr.org/publication/GeihsDB15 (C2SI 2015, LNCS 9084, pp. 27-44).
+@inproceedings{gdb15,
+  author    = {Matthias Geihs and Denise Demirel and Johannes Buchmann},
+  title     = {On the Security of Long-Lived Archiving Systems Based on the Evidence Record Syntax},
+  booktitle = {Codes, Cryptology, and Information Security -- C2SI 2015},
+  series    = {LNCS},
+  volume    = {9084},
+  pages     = {27--44},
+  publisher = {Springer},
+  year      = {2015}
+}
+
+% Opened: https://eprint.iacr.org/2017/754 (ProvSec 2017; hash-based long-term time-stamping,
+% security degrading cubically over time).
+@misc{bgb17,
+  author       = {Ahto Buldas and Matthias Geihs and Johannes Buchmann},
+  title        = {Long-Term Secure Time-Stamping using Preimage-Aware Hash Functions},
+  howpublished = {Cryptology ePrint Archive, Paper 2017/754; ProvSec 2017},
+  year         = {2017},
+  url          = {https://eprint.iacr.org/2017/754}
+}
+
+% Opened: https://datatracker.ietf.org/doc/draft-alhemeiri-wathiqa-pqc-ers/ (latest -02,
+% 29 Oct 2026; individual, no stream, intended Experimental; expires 2 May 2027) and the -02
+% text https://www.ietf.org/ietf-ftp/internet-drafts/draft-alhemeiri-wathiqa-pqc-ers-02.txt
+% (Appendix B.3 "machine-checked model" sentence; no tool or artefact named; no break-time field).
+% Re-opened 9 Dec (Datatracker page, full -02 text): -02 is still the latest version (versions 00,
+% 01, 02); no published machine-checked model is linked or cited.
+@misc{wathiqa02,
+  author       = {Mohamed Alhemeiri},
+  title        = {Post-Quantum Evidence Records with Algorithm Agility ({Wath\={\i}qa} Profile)},
+  howpublished = {Internet-Draft draft-alhemeiri-wathiqa-pqc-ers-02 (individual submission), work in progress},
+  year         = {2026},
+  month        = oct,
+  url          = {https://datatracker.ietf.org/doc/draft-alhemeiri-wathiqa-pqc-ers/}
+}
+
+% Opened 9 Dec in a browser: https://arxiv.org/abs/2612.11354 and https://arxiv.org/html/2612.11354v2
+% (title; sole author K. Karagiannis; v1 7 Dec 2026, v2 8 Dec 2026; cs.CR, cross-list quant-ph;
+% DOI 10.48550/arXiv.2612.11354; argues that the signature transition ends at the removal of
+% classical trust anchors, not the adoption of post-quantum ones; pilot census of 30 public trust
+% anchors and signing keys in five classes, including timestamping anchors; its related work notes
+% that RFC 3161 tokens are themselves classical signatures; it proposes or analyses no
+% evidence-record renewal scheme).
+@misc{karagiannis26,
+  author       = {Konstantinos Karagiannis},
+  title        = {Harvest-Now, Forge-Later: Classical Trust Ends at Removal, Not Adoption},
+  howpublished = {arXiv:2612.11354},
+  year         = {2026},
+  month        = dec,
+  doi          = {10.48550/arXiv.2612.11354},
+  url          = {https://arxiv.org/abs/2612.11354}
+}
+
+% Opened: https://eprint.iacr.org/2020/028 (EasyCrypt EUF-CMA proofs for variants of BLT;
+% ACM SIGPLAN CPP 2020; DOI) and the authors' pre-print https://firsov.ee/blt-verified/blt-verified.pdf
+% (opened 9 Dec): Sect. 3.1 uses an idealised timestamping
+% repository (a finite map from times to stored values), with no Merkle tree; Sect. 7 lists storing
+% multiple entries per round, combined into a Merkle tree, as future work. Pages 244-257 from the
+% Crossref record https://api.crossref.org/works/10.1145/3372885.3373828 (opened 9 Dec).
+@inproceedings{firsov20,
+  author    = {Denis Firsov and Ahto Buldas and Ahto Truu and Risto Laanoja},
+  title     = {Verified Security of {BLT} Signature Scheme},
+  booktitle = {Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)},
+  pages     = {244--257},
+  year      = {2020},
+  doi       = {10.1145/3372885.3373828},
+  note      = {Cryptology ePrint Archive, Paper 2020/028. Authors' pre-print: \url{https://firsov.ee/blt-verified/blt-verified.pdf}}
+}
+% firsov20: the section numbers cited in Section 7 (Sects. 3.1 and 7) are those of this pre-print.
+
+% Opened 9 Dec: https://eprint.iacr.org/2021/528 (title, authors, "IEEE CSF 2021", EasyCrypt; stateless
+% tag system from one-time signatures, combined with timestamping), the Crossref record
+% https://api.crossref.org/works/10.1109/CSF51468.2021.00051 (2021 IEEE 34th CSF, pp. 1-13, June 2021,
+% IEEE, DOI), https://github.com/dfirsov/easycrypt-multiple-time-blt-signature (README: ideal model of
+% timestamping; tree construction after Merkle and Goldreich) and the CSF 2021 talk slides (tree
+% leaves are one-time public keys). The ePrint PDF could not be opened.
+@inproceedings{firsov21,
+  author    = {Denis Firsov and Henri Lakk and Ahto Truu},
+  title     = {Verified Multiple-Time Signature Scheme from One-Time Signatures and Timestamping},
+  booktitle = {2021 IEEE 34th Computer Security Foundations Symposium (CSF)},
+  pages     = {1--13},
+  publisher = {IEEE},
+  year      = {2021},
+  doi       = {10.1109/CSF51468.2021.00051},
+  note      = {Cryptology ePrint Archive, Paper 2021/528}
+}
+
+% ---------------------------------------------------------------- mechanised cryptography
+
+% Opened: https://eprint.iacr.org/2023/408 (CRYPTO 2023, DOI; EasyCrypt; XMSS tight proof).
+% Pages 421-454 from the Crossref record of the DOI (checked 9 Dec); the book DOI
+% 10.1007/978-3-031-38554-4 is CRYPTO 2023 Part V, LNCS 14085 (library catalogue records).
+@inproceedings{xmss23,
+  author    = {Manuel Barbosa and Fran{\c{c}}ois Dupressoir and Benjamin Gr{\'e}goire and Andreas H{\"u}lsing and Matthias Meijers and Pierre-Yves Strub},
+  title     = {Machine-Checked Security for {XMSS} as in {RFC} 8391 and {SPHINCS+}},
+  booktitle = {Advances in Cryptology -- CRYPTO 2023},
+  series    = {LNCS},
+  volume    = {14085},
+  pages     = {421--454},
+  publisher = {Springer},
+  year      = {2023},
+  doi       = {10.1007/978-3-031-38554-4_14},
+  note      = {Cryptology ePrint Archive, Paper 2023/408}
+}
+
+% Opened: https://eprint.iacr.org/2024/910 (EasyCrypt; Merkle-tree libraries) and
+% https://research.tue.nl/en/publications/a-tight-security-proof-for-sphincssupsup-formally-verified/
+% (ASIACRYPT 2024 Part IV, LNCS 15487, pp. 35-67, DOI).
+@inproceedings{sphincs24,
+  author    = {Manuel Barbosa and Fran{\c{c}}ois Dupressoir and Andreas H{\"u}lsing and Matthias Meijers and Pierre-Yves Strub},
+  title     = {A Tight Security Proof for {SPHINCS+}, Formally Verified},
+  booktitle = {Advances in Cryptology -- ASIACRYPT 2024},
+  series    = {LNCS},
+  volume    = {15487},
+  pages     = {35--67},
+  publisher = {Springer},
+  year      = {2024},
+  doi       = {10.1007/978-981-96-0894-2_2}
+}
+
+% Opened: https://eprint.iacr.org/2024/1819 (preprint, Nov 2024).
+@misc{vcvio24,
+  author       = {Devon Tuma and Nicholas Hopper},
+  title        = {{VCVio}: A Formally Verified Forking Lemma and {Fiat-Shamir} Transform, via a Flexible and Expressive Oracle Representation},
+  howpublished = {Cryptology ePrint Archive, Paper 2024/1819},
+  year         = {2024},
+  url          = {https://eprint.iacr.org/2024/1819}
+}
+
+% Opened: https://eprint.iacr.org/2026/899 (preprint, May 2026).
+@misc{vcvio26,
+  author       = {Devon Tuma and Quang Dao and James Waters and Alexander Hicks and Nicholas Hopper},
+  title        = {{VCVio}: Verified Cryptography in {Lean} via Oracle Effects and Handlers},
+  howpublished = {Cryptology ePrint Archive, Paper 2026/899},
+  year         = {2026},
+  url          = {https://eprint.iacr.org/2026/899}
+}
+
+% Opened: https://github.com/Verified-zkEVM/VCVio (Lean 4 library, Apache-2.0; cached copy of
+% 27 Oct 2026). The pinned commit is the one used by lean-records/lakefile.toml.
+@misc{vcviorepo,
+  author       = {{VCVio contributors}},
+  title        = {{VCVio}: a {Lean} 4 library for machine-checked cryptographic proofs},
+  howpublished = {GitHub repository Verified-zkEVM/VCVio, commit \nolinkurl{3bfc878317f0c86d485914776f66ea20d9904870}},
+  year         = {2026},
+  url          = {https://github.com/Verified-zkEVM/VCVio}
+}
+
+% Opened: https://arxiv.org/abs/2608.06261 (HOPSCOTCH, Lean 4 game hopping, Aug 2026).
+@misc{hopscotch26,
+  author       = {Stefan Dziembowski and Grzegorz Fabia{\'n}ski and Daniele Micciancio and Rafa{\l} Stefa{\'n}ski},
+  title        = {Game Hopping in {Lean}},
+  howpublished = {arXiv:2608.06261},
+  year         = {2026},
+  url          = {https://arxiv.org/abs/2608.06261}
+}
+
+% Opened: https://link.springer.com/10.1007/978-3-030-79876-5_37 (CADE 28, pp. 625-635, DOI) and
+% https://lean-lang.org/papers/lean4.pdf. Series: the chapter's first-page footer, opened 9 Dec at
+% https://pp.ipd.kit.edu/uploads/publikationen/demoura21lean4.pdf, reads "CADE 2021, LNAI 12699,
+% pp. 625-635" (LNAI is a subseries of LNCS).
+@inproceedings{lean4,
+  author    = {Leonardo de Moura and Sebastian Ullrich},
+  title     = {The {Lean} 4 Theorem Prover and Programming Language},
+  booktitle = {Automated Deduction -- CADE 28},
+  series    = {LNAI},
+  volume    = {12699},
+  pages     = {625--635},
+  publisher = {Springer},
+  year      = {2021},
+  doi       = {10.1007/978-3-030-79876-5_37}
+}
+
+% Opened: https://arxiv.org/abs/1910.09336 and https://arxiv.org/pdf/1910.09336 (ACM reference
+% format: CPP '20, DOI). Pages 367-381 from the Crossref record
+% https://api.crossref.org/works/10.1145/3372885.3373824 (opened 9 Dec).
+@inproceedings{mathlib20,
+  author    = {{The mathlib Community}},
+  title     = {The {Lean} Mathematical Library},
+  booktitle = {Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)},
+  pages     = {367--381},
+  year      = {2020},
+  doi       = {10.1145/3372885.3373824}
+}

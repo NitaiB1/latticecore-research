@@ -1,0 +1,18 @@
+\begin{table}[t]\centering\small
+\caption{Authentication-tag storage (decimal terabytes) over a 5-year retention horizon (FIC Act s23 minimum), one signature per record, at 2025 annual volumes: PayShap 507\,m, EFT credit 1.36\,bn and cards 8.47\,bn transactions~\cite{kganyago2026}. R1: batches are retained whole and records are re-proved from them, count-triggered with mean batching delay at most 1\,s at the average arrival rate (Lemma~\ref{lem:delay}). R2: each record keeps its own authentication path (padded tree, Theorem~\ref{thm:batch}). Last column: bytes per record (for R1, per volume). Payloads are excluded.}\label{tab:storage}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}\toprule
+Suite / regime & PayShap & EFT credit & Cards & B/record \\ \midrule
+\multicolumn{5}{l}{\textit{LC-C0}: $S=|\sigma|=64$\,B} \\
+\quad R0 (one signature per record) & 0.16 & 0.44 & 2.71 & 64 \\
+\quad R1 (whole batches kept), $D\le 1$\,s & 0.005 & 0.005 & 0.005 & 1.9/0.7/0.1 \\
+\quad R2 (per-record proofs), $n=1$ & 0.16 & 0.44 & 2.71 & 64.0 \\
+\multicolumn{5}{l}{\textit{LC-H1}: $S=|\sigma|=3\,373$\,B} \\
+\quad R0 (one signature per record) & 8.55 & 22.94 & 142.85 & 3373 \\
+\quad R1 (whole batches kept), $D\le 1$\,s & 0.259 & 0.264 & 0.266 & 102.2/38.8/6.3 \\
+\quad R2 (per-record proofs), $n=64$ & 0.62 & 1.66 & 10.36 & 244.7 \\
+\multicolumn{5}{l}{\textit{LC-P1}: $S=|\sigma|=4\,627$\,B} \\
+\quad R0 (one signature per record) & 11.73 & 31.46 & 195.95 & 4627 \\
+\quad R1 (whole batches kept), $D\le 1$\,s & 0.355 & 0.362 & 0.365 & 140.2/53.2/8.6 \\
+\quad R2 (per-record proofs), $n=128$ & 0.66 & 1.77 & 11.02 & 260.1 \\
+\bottomrule\end{tabular}\end{table}

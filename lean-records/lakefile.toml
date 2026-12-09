@@ -1,0 +1,15 @@
+name = "LeanRecords"
+defaultTargets = ["LeanRecords"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+# Mathlib arrives through VCVio (tag v4.36.0, fc4f59e5); do not require it directly.
+[[require]]
+name = "VCVio"
+git = "https://github.com/Verified-zkEVM/VCVio"
+rev = "3bfc878317f0c86d485914776f66ea20d9904870"
+
+[[lean_lib]]
+name = "LeanRecords"

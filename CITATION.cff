@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "LatticeCore research: optimal Merkle batching of post-quantum signatures and machine-checked security proofs for long-lived signed records"
+authors:
+  - family-names: Baboolal
+    given-names: Nitai
+repository-code: "https://github.com/NitaiB1/latticecore-research"
+version: "1.0"
+date-released: "2026-12-09"
+# The code (Go, Lean, Python/shell, Makefiles) is Apache-2.0 (LICENSE). The paper text,
+# figures and generated tables in paper/ and paper2/ (paper/LICENSE, paper2/LICENSE), and
+# the prose of the referee reports in research/reviews/, are CC-BY-4.0. Only Apache-2.0 is
+# listed below because CFF reads a list of licences as alternatives (OR), which would
+# misstate this split.
+license: Apache-2.0
+keywords:
+  - post-quantum cryptography
+  - Merkle batch signatures
+  - hybrid signatures
+  - Lean 4
+  - formal verification
+  - payments

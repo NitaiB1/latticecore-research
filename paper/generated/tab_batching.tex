@@ -1,0 +1,19 @@
+\begin{table}[t]\centering\small
+\caption{Optimal Merkle batch sizes in regime R2 (individually verifiable records, padded trees) with $h=32$. $x^\star=S\ln 2/h$ is the continuous optimum; $n_{\mathrm{opt}}$ is the exact discrete optimum from Theorem~\ref{thm:batch} (two values indicate a tie); $c^\star=c(n_{\mathrm{opt}})$ in bytes per record; gain $=c(1)/c^\star$. Unpadded trees have the same optimum value (Theorem~\ref{thm:unpadded}).}\label{tab:batching}
+\begin{tabular}{llrrrrr}\toprule
+Scheme & $S$ counts & $S$ & $x^\star$ & $n_{\mathrm{opt}}$ & $c^\star$ & gain \\ \midrule
+Ed25519 & $|\sigma|$ & 64 & 1.4 & 1,\,2 & 64.0 & 1.0$\times$ \\
+Ed25519 & $|\sigma|+|pk|$ & 96 & 2.1 & 2 & 80.0 & 1.2$\times$ \\
+ML-DSA-44 & $|\sigma|$ & 2\,420 & 52.4 & 64 & 229.8 & 10.5$\times$ \\
+ML-DSA-44 & $|\sigma|+|pk|$ & 3\,732 & 80.8 & 64 & 250.3 & 14.9$\times$ \\
+ML-DSA-65 & $|\sigma|$ & 3\,309 & 71.7 & 64 & 243.7 & 13.6$\times$ \\
+ML-DSA-65 & $|\sigma|+|pk|$ & 5\,261 & 114.0 & 128 & 265.1 & 19.8$\times$ \\
+ML-DSA-87 & $|\sigma|$ & 4\,627 & 100.2 & 128 & 260.1 & 17.8$\times$ \\
+ML-DSA-87 & $|\sigma|+|pk|$ & 7\,219 & 156.4 & 128 & 280.4 & 25.7$\times$ \\
+Falcon-512 & $|\sigma|$ & 666 & 14.4 & 16 & 169.6 & 3.9$\times$ \\
+Falcon-512 & $|\sigma|+|pk|$ & 1\,563 & 33.9 & 32 & 208.8 & 7.5$\times$ \\
+Falcon-1024 & $|\sigma|$ & 1\,280 & 27.7 & 32 & 200.0 & 6.4$\times$ \\
+Falcon-1024 & $|\sigma|+|pk|$ & 3\,073 & 66.6 & 64 & 240.0 & 12.8$\times$ \\
+Ed25519+ML-DSA-65 & $|\sigma|$ & 3\,373 & 73.1 & 64 & 244.7 & 13.8$\times$ \\
+Ed25519+ML-DSA-65 & $|\sigma|+|pk|$ & 5\,357 & 116.0 & 128 & 265.9 & 20.2$\times$ \\
+\bottomrule\end{tabular}\end{table}
